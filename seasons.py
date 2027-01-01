@@ -21,24 +21,25 @@ TIMEZONE = "America/Denver"
 
 # name -> (width, height) in pixels of static/decor-<name>.jpg
 ART = {
-    "holly-bough": (1800, 345),
-    "holly-sprig": (520, 378),
-    "lights-garland": (2000, 249),
-    "nativity": (1400, 945),
-    "poinsettia-divider": (1600, 432),
-    "ivy-frosted-arc": (720, 316),
-    "ivy-winterberry": (720, 244),
-    "ivy-blue-spruce": (720, 217),
-    "egg-peach-blossom": (720, 391),
-    "egg-lavender": (720, 613),
-    "egg-forget-me-not-blue": (606, 720),
-    "egg-spring-green": (720, 694),
-    "egg-wild-rose": (720, 529),
-    "egg-buttercup-yellow": (560, 720),
-    "egg-lupine-purple": (720, 709),
-    "egg-golden-maple": (720, 555),
-    "egg-robin": (720, 623),
-    "egg-hen": (720, 672),
+    "holly-bough": (1200, 230),
+    "holly-sprig": (360, 262),
+    "lights-garland": (1200, 149),
+    "nativity": (1100, 743),
+    "poinsettia-divider": (900, 243),
+    "vine-winter": (2000, 249),
+    "ivy-frosted-arc": (540, 237),
+    "ivy-winterberry": (540, 183),
+    "ivy-blue-spruce": (540, 163),
+    "egg-peach-blossom": (480, 261),
+    "egg-lavender": (480, 409),
+    "egg-forget-me-not-blue": (404, 480),
+    "egg-spring-green": (480, 463),
+    "egg-wild-rose": (480, 352),
+    "egg-buttercup-yellow": (373, 480),
+    "egg-lupine-purple": (480, 473),
+    "egg-golden-maple": (480, 370),
+    "egg-robin": (480, 415),
+    "egg-hen": (480, 448),
 }
 EGGS = [k for k in ART if k.startswith("egg-")]
 IVY = ["ivy-frosted-arc", "ivy-winterberry", "ivy-blue-spruce"]
@@ -109,7 +110,7 @@ def active_set(d):
 def _img(name, eager=False):
     w, h = ART[name]
     load = 'loading="eager" fetchpriority="low"' if eager else 'loading="lazy"'
-    return (f'<img src="/decor-{name}.jpg" width="{w}" height="{h}" '
+    return (f'<img src="/decor-{name}.webp" width="{w}" height="{h}" '
             f'alt="" {load} decoding="async">')
 
 
@@ -128,7 +129,7 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
     css = (f":root{{--lupine:{ACCENTS[season]}}}\n"
            f"body.quick-exit{{--lupine:{BASE_ACCENT}}}\n")
     css += """.decor{margin:0 auto;text-align:center;pointer-events:none;user-select:none}
-.decor img{display:block;height:auto;margin:0 auto;mix-blend-mode:multiply}
+.decor img{display:block;height:auto;margin:0 auto}
 .decor-band{max-width:46rem;margin-top:.1rem;margin-bottom:.6rem}
 .decor-band img{width:100%;max-height:7.5rem;object-fit:contain}
 .decor-foot{max-width:34rem;margin-top:2.2rem}
@@ -141,11 +142,15 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
 .decor-egg.right img{margin-left:auto}
 .decor-foot.ivy{max-width:34rem}
 .decor-foot.ivy img{max-width:15rem}
-.decor-ivy-sep{display:none}
 .decor .flip{transform:scaleX(-1)}
+.pvine-box{position:absolute;left:-12.6%;width:126.8%;top:0;bottom:0;display:grid;
+ align-content:center;pointer-events:none;user-select:none}
+.pvine{grid-area:1/1;width:100%;height:auto;display:block}
+.pvine.back{z-index:0}
+.pvine.front{z-index:2}
+.signs.has-pvine .vine,.signs.has-pvine .vine-front{display:none}
 @media (max-width:760px){
- .signs .decor-ivy-sep{display:block;width:11.5rem;margin:-.5rem auto -.5rem}
- .signs .decor-ivy-sep img{width:100%}
+ .pvine-box{display:none}
  .decor-band{max-width:none;margin-left:-1.75rem;margin-right:-1.75rem;margin-bottom:.3rem}
  .decor-band img{max-height:none}
  .decor-foot{margin-top:1.6rem}
@@ -185,24 +190,20 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
 
 
 def decorate_home(home, d=None):
-    """Winter ivy on the home page.
+    """Winter: Ducky's painted ivy vine replaces the drawn vine behind the three signs.
 
-    Phones: a sprig between each pair of stacked signs (the drawn vine is hidden there).
-    Desktop: nothing for now; the drawn vine stays until a painted connecting vine arrives.
+    The vine sits behind the signs; four leaves that cross a sign's edge are also
+    painted in front (a leaves-only second image), so it weaves. Desktop only for now: phones stack the
+    signs and the drawn vine is hidden there, so they get nothing until a vertical
+    painted vine exists.
     """
-    import re
     d = d or today()
-    if not ivy_on(d):
+    if not ivy_on(d) or home.count('<div class="signs">') != 1 or "has-pvine" in home:
         return home
-    def box(name, cls, flip=False):
-        img = _img(name)
-        if flip:
-            img = img.replace("<img ", '<img class="flip" ', 1)
-        return f'<div class="decor {cls}" aria-hidden="true">{img}</div>'
-    seps = [box(IVY[0], "decor-ivy-sep"), box(IVY[1], "decor-ivy-sep", flip=True)]
-    it = iter(seps)
-    home, n = re.subn(r'(</a>)\n(<a class="sign")',
-                      lambda m: m.group(1) + "\n" + next(it) + "\n" + m.group(2), home)
-    if n != 2:
-        return home            # page layout changed; do nothing rather than break it
-    return home
+    w, h = ART["vine-winter"]
+    img = (f'<img class="pvine {{cls}}" src="/decor-vine-winter{{suffix}}.webp" width="{w}" '
+           f'height="{h}" alt="" aria-hidden="true" decoding="async">')
+    layers = ('<div class="pvine-box" aria-hidden="true">'
+              + img.format(cls="back", suffix="") + img.format(cls="front", suffix="-front")
+              + '</div>')
+    return home.replace('<div class="signs">', '<div class="signs has-pvine">\n' + layers, 1)
