@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from email.utils import format_datetime
 from pathlib import Path
+import seasons
 
 # ---- Settings -------------------------------------------------------------
 SITE_TITLE  = "Wandering Through God's Word with Wonder"
@@ -329,6 +330,7 @@ NAV = """<div class="trail-wrap">
 </div>"""
 
 def page(title, content, desc=None, bodyclass="", nav=NAV, show_tag=False, back_link=None, new_here=False, noindex=False, after_footer=""):
+    _dcss, _dband, _dfoot = seasons.decor(title, show_tag, bodyclass, new_here)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -822,7 +824,7 @@ footer{{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--tan);
   footer{{border-top:1px solid #999;color:#000;font-size:8pt;margin-top:2rem}}
   .translation-note{{opacity:1;max-width:100%}}
 }}
-</style>
+{_dcss}</style>
 </head>
 <body class="{bodyclass}">
 <a class="exitbar" href="https://www.google.com" rel="noopener">Quick exit &times;</a>
@@ -835,10 +837,11 @@ footer{{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--tan);
   {f'<div class="tag">{html.escape(SITE_DESC)}</div>' if show_tag else ''}
   {f'<p class="home-verse">Therefore as you have received Christ Jesus the Lord, so walk in Him, having been firmly rooted and now being built up in Him and established in your faith, just as you were instructed, and overflowing with gratitude.<br>&mdash; Colossians 2:6-7</p>' if show_tag else ''}
 </header>
-
+{_dband}
 {f'<p class="back"><a href="/">&larr; Home</a>' + ('' if back_link[1] == "/" else f' <span class="sep">&middot;</span> <a href="{back_link[1]}">{back_link[0].replace(chr(38) + "larr; ", "")}</a>') + '</p>' if back_link else ''}
 {'<p class="new-here"><a href="/trailhead-guide/">New here? Start with the Trailhead Guide &rarr;</a></p>' if new_here else ''}
 {content}
+{_dfoot}
 <footer><a class="saved-link" href="/reconciled-to-god/">What does it mean to be reconciled to God?</a><a class="foot-link fl-about" href="/about/">Button of Silk</a> &middot; <a class="foot-link fl-guide" href="/your-guide/">{html.escape(AUTHOR)}</a><span class="translation-note">Scripture quotations taken from the (NASB&reg;) New American Standard Bible&reg;, Copyright &copy; 1960, 1971, 1977, 1995, 2020 by The Lockman Foundation. Used by permission. All rights reserved. <a href="https://www.lockman.org" target="_blank" rel="noopener">www.Lockman.org</a></span></footer>
 {after_footer}
 </div>
