@@ -16,6 +16,15 @@ If someone may be monitoring your phone, browser, email, or location, consider r
 
 @end
 
+@jump[You do not have to read this in order. Start where you need to.]
+I need help right now | #immediate-abuse-and-safety-support
+I need to protect my phone, accounts, or legal options | #safety-technology-and-legal-information
+I am looking for Christian counseling and healing support | #christian-counseling-and-healing-support
+I am trying to help someone else | #for-churches-pastors-and-those-helping-someone
+I want words for what I am living through | #name-it
+I want to know if this is spiritual abuse | #what-is-spiritual-abuse
+I want to know what to do next | #where-to-begin
+
 ## I want to tell you one small part of my own story
 
 There was a time when I read a description of emotional abuse and realized, with painful clarity, that it was naming what I had been living through.

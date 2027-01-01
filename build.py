@@ -203,6 +203,19 @@ def parse_simple_page(path):
             html_parts.append(f"<blockquote>{render_text(block[2:].strip())}</blockquote>")
         elif block.startswith("~") and block.endswith("~") and len(block) > 1:
             html_parts.append(f'<p class="signature">{render_text(block[1:-1].strip())}</p>')
+        elif block.startswith("@jump["):
+            _jl = [x.strip() for x in block.split("\n") if x.strip()]
+            _jm = re.match(r"@jump\[([^\]]*)\]", _jl[0])
+            _lead = _jm.group(1) if _jm else "Skip to what you need"
+            _items = []
+            for _x in _jl[1:]:
+                if "|" in _x:
+                    _lt, _lh = _x.rsplit("|", 1)
+                    _items.append(f'<li><a href="{html.escape(_lh.strip())}">{render_text(_lt.strip())}</a></li>')
+            html_parts.append(
+                f'<nav class="jump" aria-label="{html.escape(_lead)}">'
+                f'<p class="jump-lead">{render_text(_lead)}</p>'
+                f'<ul>{"".join(_items)}</ul></nav>')
         elif block.startswith("@safety"):
             html_parts.append('<div class="safety">'); _open.append("</div>")
         elif block.startswith("@wide"):
@@ -332,7 +345,7 @@ def page(title, content, desc=None, bodyclass="", nav=NAV, show_tag=False, back_
 :root {{
   --green:#1A2D1D; --sage:#3D6B80; --cream:#FCFCFB;
   --tan:#E8E6DF; --ink:#1A2D1D; --muted:#1A2D1D;
-  --paper:#F7F3E8;
+  --paper:#F7F3E8; --lupine:#6B4FA3; --lavender:#B9A6DC;
 }}
 *{{box-sizing:border-box}}
 body{{margin:0;overflow-x:hidden;background:var(--cream);color:var(--ink);
@@ -350,6 +363,8 @@ body::before{{content:"";position:fixed;inset:0;z-index:-1;
  opacity:.16;pointer-events:none}}
 body.wide .wrap{{max-width:min(86vw,80rem)}}
 a{{color:var(--green)}}
+::selection{{background:var(--lavender);color:var(--green)}}
+a:focus-visible,button:focus-visible,summary:focus-visible{{outline:2px solid var(--lupine);outline-offset:3px}}
 header.site{{text-align:center;padding:0.5rem 0 0.5rem}}
 header.site img{{max-width:44rem;width:100%;height:auto}}
 header.site .tag{{color:var(--sage);font-style:italic;font-weight:600;margin-top:.5rem}}
@@ -380,7 +395,7 @@ details summary::before{{content:"";display:inline-block;width:0;height:0;
 details[open] > summary::before{{transform:rotate(90deg)}}
 .scripture a,.alongside a{{color:inherit;text-decoration:none;
  border-bottom:1px dotted var(--sage)}}
-.scripture a:hover,.alongside a:hover{{color:var(--sage)}}
+.scripture a:hover,.alongside a:hover{{color:var(--lupine)}}
 .further{{margin:2rem 0 0;font-style:italic;color:var(--sage);font-size:.95rem}}
 .further a{{color:inherit;text-decoration:none;border-bottom:1px dotted var(--sage)}}
 .further a:hover{{color:var(--green)}}
@@ -427,7 +442,7 @@ audio::-webkit-media-controls-time-remaining-display{{color:var(--green);
  text-align:center;white-space:nowrap;padding-top:1.1rem}}
 .walk .dir{{font-size:.85rem;font-style:italic;color:var(--sage);opacity:.8}}
 .walk .ttl{{font-size:1.05rem;font-style:italic;color:var(--green);line-height:1.4}}
-.walk a:hover .ttl{{color:var(--sage)}}
+.walk a:hover .ttl{{color:var(--lupine)}}
 @media (max-width:560px){{
   .walk{{grid-template-columns:1fr;gap:1rem;text-align:center}}
   .walk a,.walk a.next{{align-items:center;text-align:center;grid-column:1}}
@@ -460,7 +475,7 @@ body.prose .strip{{width:100%;max-width:100%;margin-left:0;transform:none}}
 .sprig.flip{{transform:scaleX(-1)}}
 .enter{{text-align:center;margin:0.4rem 0 0.8rem}}
 .enter a{{display:inline-block;text-decoration:none;font-size:1.5rem;color:var(--green)}}
-.enter a:hover{{color:var(--sage)}}
+.enter a:hover{{color:var(--lupine)}}
 .enter a:hover .sprig{{color:var(--green)}}
 .enter-row{{text-align:center;margin:0.6rem 0 0}}
 .menu-corner{{display:flex;justify-content:flex-end;margin:0 0 .3rem}}
@@ -498,8 +513,8 @@ body.prose .strip{{width:100%;max-width:100%;margin-left:0;transform:none}}
  color:var(--green);line-height:1.15}}
 .stop .ds{{display:block;font-family:"Lato",Georgia,serif;font-style:italic;
  font-size:.88rem;color:var(--sage);line-height:1.35}}
-.stop:hover .dot{{background:var(--sage)}}
-.stop:hover .nm{{color:var(--sage)}}
+.stop:hover .dot{{background:var(--lupine)}}
+.stop:hover .nm{{color:var(--lupine)}}
 @media (max-width:760px){{
   .exp{{grid-template-columns:1fr;gap:1.5rem}}
   .trail{{height:auto;padding-left:1.7rem}}
@@ -520,7 +535,7 @@ body.prose .strip{{width:100%;max-width:100%;margin-left:0;transform:none}}
 .sign .sub{{font-size:.85rem;font-style:italic;color:var(--sage);
  margin-top:.1rem;line-height:1.35}}
 .sign:hover{{background:#F2EDDE}}
-.sign:hover .lab{{color:var(--sage)}}
+.sign:hover .lab{{color:var(--lupine)}}
 @media (max-width:760px){{
   .signs{{flex-direction:column;align-items:stretch;gap:.7rem}}
   .sign{{max-width:none;flex:0 0 auto}}
@@ -532,7 +547,7 @@ body.prose .strip{{width:100%;max-width:100%;margin-left:0;transform:none}}
 .back .sep{{color:var(--tan);margin:0 .3rem}}
 .podcast-links{{display:flex;gap:2.2rem;flex-wrap:wrap;justify-content:center;margin:1.5rem 0 0}}
 .podcast-links a{{color:var(--green);text-decoration:none;font-style:italic;font-size:1.1rem}}
-.podcast-links a:hover{{color:var(--sage)}}
+.podcast-links a:hover{{color:var(--lupine)}}
 .leaf{{width:1.4rem;height:.85rem;vertical-align:middle;color:var(--sage);
  display:inline-block;margin-left:.35rem;opacity:.7}}
 .podcast-links a:hover .leaf{{color:var(--green);opacity:1}}
@@ -543,7 +558,7 @@ body.prose .strip{{width:100%;max-width:100%;margin-left:0;transform:none}}
  margin:1.8rem auto 0;max-width:32rem;line-height:1.7;font-size:1.02rem}}
 .invite a{{display:table;margin:.15rem auto 0;color:var(--green);
  font-style:normal;text-decoration:none;border-bottom:1px dotted var(--sage)}}
-.invite a:hover{{color:var(--sage)}}
+.invite a:hover{{color:var(--lupine)}}
 body.ways h1{{text-align:center;font-size:2.3rem;margin-top:1.5rem}}
 body.ways .lead{{text-align:center;margin:.6rem auto 0;max-width:32rem}}
 body.ways .podcast-links{{margin:.7rem 0 0}}
@@ -553,25 +568,25 @@ body.ways .podcast-links{{margin:.7rem 0 0}}
 .subscribe button{{display:block;margin:.7rem auto 0;padding:.5rem 1.3rem;background:transparent;
  color:var(--sage);border:1px solid var(--tan);font-family:Georgia,serif;font-style:italic;
  font-size:.95rem;cursor:pointer}}
-.subscribe button:hover{{color:var(--green);border-color:var(--sage)}}
+.subscribe button:hover{{color:var(--green);border-color:var(--lupine)}}
 .subscribe .note{{color:var(--muted);font-size:.82rem;opacity:.7;margin-top:.9rem}}
 .home-saved{{text-align:center;margin:2.6rem auto 0;max-width:36rem}}
 .home-saved a{{font-style:italic;font-size:1.2rem;color:var(--green);
  text-decoration:none;border-bottom:1px dotted var(--sage);
  padding-bottom:.2rem;line-height:1.7}}
-.home-saved a:hover{{color:var(--sage)}}
+.home-saved a:hover{{color:var(--lupine)}}
 .saved-here{{text-align:center;margin:2.8rem 0 0}}
 .saved-here a{{font-style:italic;font-size:1.15rem;color:var(--green);
  text-decoration:none;border-bottom:1px dotted var(--sage);padding-bottom:.2rem}}
-.saved-here a:hover{{color:var(--sage)}}
+.saved-here a:hover{{color:var(--lupine)}}
 .home-verse{{text-align:center;font-style:italic;color:var(--green);font-size:1.15rem;
  max-width:36rem;margin:1.2rem auto 0;line-height:1.7}}
 .new-here{{text-align:center;margin:1.4rem 0 1.2rem}}
 .new-here a{{display:inline-block;padding:.6rem 1.3rem;border:1px solid var(--tan);
  border-radius:2rem;background:transparent;font-size:1.05rem;font-style:italic;
  color:var(--green);text-decoration:none}}
-.new-here a:hover{{border-color:var(--sage);color:var(--sage)}}
-.new-here a:hover{{color:var(--sage);opacity:1}}
+.new-here a:hover{{border-color:var(--lupine);color:var(--lupine)}}
+.new-here a:hover{{color:var(--lupine);opacity:1}}
 .content-photo{{max-width:22rem;width:100%;height:auto;display:block;margin:1.5rem auto;
  border:1px solid var(--tan)}}
 #but-why-button-of-silk{{font-family:"Great Vibes",cursive;font-size:2.4rem;font-weight:normal;color:var(--green);text-align:center}}
@@ -635,6 +650,13 @@ body.list-cols .wrap h2{{margin-top:2rem}}
 .safety p:last-child{{margin-bottom:0}}
 .safety p:first-child{{font-weight:600;font-size:1.08rem;color:var(--green)}}
 .safety a{{color:var(--green)}}
+.jump{{margin:1.6rem 0 2rem;padding:1rem 1.2rem 1.1rem;background:var(--paper);border-left:3px solid var(--sage)}}
+.jump-lead{{margin:0 0 .5rem;font-style:italic;color:var(--sage);font-weight:600}}
+.jump ul{{list-style:none;margin:0;padding:0}}
+.jump li{{margin:0;padding:.4rem 0;line-height:1.45}}
+.jump a{{color:var(--green);text-decoration:none;border-bottom:1px dotted var(--sage)}}
+.jump a:hover{{color:var(--lupine)}}
+body.quick-exit h2[id]{{scroll-margin-top:4.5rem}}
 .support{{margin:-.4rem 0 1.7rem;padding:.6rem .95rem;
  border-left:2px solid var(--tan);font-style:italic;color:var(--sage);
  font-size:.95rem;line-height:1.7}}
@@ -654,7 +676,7 @@ body.quick-exit .exitbar:hover{{background:var(--sage);color:var(--cream)}}
 .btn{{display:inline-block;padding:.65rem 1.5rem;border:1px solid var(--tan);
  border-radius:2rem;font-style:italic;font-size:1.05rem;color:var(--green);
  text-decoration:none;background:transparent}}
-.btn:hover{{border-color:var(--sage);color:var(--sage)}}
+.btn:hover{{border-color:var(--lupine);color:var(--lupine)}}
 .btn-note{{text-align:center;font-size:.88rem;color:var(--muted);
  opacity:.7;margin:0 0 1rem}}
 p.refs{{font-style:italic;color:var(--sage);font-size:.98rem;
@@ -712,8 +734,8 @@ blockquote.verse + h2{{margin-top:1.6rem}}
 .paths a[href="/why-button-of-silk/"] img{{object-position:64% 48%}}
 .paths a[href="/your-guide/"] img{{object-position:center}}
 .about-photo{{object-position:center 30%}}
-.paths a:hover{{color:var(--sage)}}
-.paths a:hover img{{border-color:var(--sage)}}
+.paths a:hover{{color:var(--lupine)}}
+.paths a:hover img{{border-color:var(--lupine)}}
 .about-footer p{{color:var(--muted);font-size:.95rem}}
 .welcome-script{{font-family:"Great Vibes",cursive;font-size:4rem;color:var(--green);margin:0}}
 .letter p{{margin:0 0 1rem}}
@@ -725,7 +747,7 @@ blockquote.verse + h2{{margin-top:1.6rem}}
 .trail-toggle{{display:inline-flex;align-items:center;gap:.55rem;
  background:transparent;border:1px solid var(--sage);padding:.6rem 1.1rem;border-radius:2rem;
  font-family:Georgia,serif;font-size:1.05rem;font-style:italic;color:var(--green);cursor:pointer}}
-.trail-toggle:hover{{border-color:var(--sage);color:var(--sage)}}
+.trail-toggle:hover{{border-color:var(--lupine);color:var(--lupine)}}
 .trail-panel{{position:absolute;top:calc(100% + .5rem);right:0;left:auto;
  transform:translateY(-8px);
  width:14rem;background:var(--paper);border:1px solid var(--tan);
@@ -734,7 +756,7 @@ blockquote.verse + h2{{margin-top:1.6rem}}
  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}}
 .trail-panel.open{{opacity:1;pointer-events:auto;transform:translateY(0)}}
 .trail-panel a{{font-size:1.05rem;font-style:italic;color:var(--green);text-decoration:none}}
-.trail-panel a:hover{{color:var(--sage)}}
+.trail-panel a:hover{{color:var(--lupine)}}
 .trail-panel a.tp-saved{{padding-bottom:.8rem;margin-bottom:.1rem;
  border-bottom:1px solid var(--tan);line-height:1.45}}
 blockquote{{margin:2rem 0;padding:1rem 1.5rem;border-left:3px solid var(--sage);
@@ -748,12 +770,12 @@ h3{{color:var(--green);font-weight:600;font-size:1.1rem;margin:1.8rem 0 .3rem}}
 .split-menu ul{{list-style:none;padding:0;margin:1.5rem 0 0}}
 .split-menu li{{padding:.9rem 0;border-bottom:1px solid var(--tan)}}
 .split-menu li a{{font-size:1.35rem;text-decoration:none}}
-.split-menu li a:hover{{color:var(--sage)}}
+.split-menu li a:hover{{color:var(--lupine)}}
 .split-menu li.soon{{color:var(--muted);opacity:.55}}
 .split-menu li.soon span{{font-size:1.35rem}}
 .split-menu li.group > span{{font-size:1.35rem;color:var(--green)}}
 .split-menu li.group .sub-list li a{{font-size:1.2rem;color:var(--green)}}
-.split-menu li.group .sub-list li a:hover{{color:var(--sage)}}
+.split-menu li.group .sub-list li a:hover{{color:var(--lupine)}}
 .split-menu .tag-small{{display:block;font-size:.95rem;font-style:italic;color:var(--sage);margin-top:.25rem}}
 .split-menu .sub-list{{list-style:none;padding:0 0 0 1.2rem;margin:.5rem 0 0;border:none}}
 .split-menu .sub-list li{{padding:.4rem 0 .4rem 1.9rem;border:none;position:relative}}
@@ -765,7 +787,7 @@ h3{{color:var(--green);font-weight:600;font-size:1.1rem;margin:1.8rem 0 .3rem}}
 .split-menu .sub-list li a:hover{{color:var(--green)}}
 footer .foot-link{{color:inherit;text-decoration:none;
  border-bottom:1px dotted var(--tan)}}
-footer .foot-link:hover{{color:var(--green);border-bottom-color:var(--sage)}}
+footer .foot-link:hover{{color:var(--green);border-bottom-color:var(--lupine)}}
 body.on-about .fl-about,body.on-guide .fl-guide{{
  pointer-events:none;border-bottom:none}}
 footer .saved-link{{display:block;margin:0 auto 1.4rem;font-size:1.15rem;
