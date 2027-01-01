@@ -26,6 +26,9 @@ ART = {
     "lights-garland": (2000, 249),
     "nativity": (1400, 945),
     "poinsettia-divider": (1600, 432),
+    "ivy-frosted-arc": (720, 316),
+    "ivy-winterberry": (720, 244),
+    "ivy-blue-spruce": (720, 217),
     "egg-peach-blossom": (720, 391),
     "egg-lavender": (720, 613),
     "egg-forget-me-not-blue": (606, 720),
@@ -38,6 +41,7 @@ ART = {
     "egg-hen": (720, 672),
 }
 EGGS = [k for k in ART if k.startswith("egg-")]
+IVY = ["ivy-frosted-arc", "ivy-winterberry", "ivy-blue-spruce"]
 
 # Seasonal purple accent (meteorological seasons). All pass contrast on cream.
 ACCENTS = {"winter": "#5E5A8C", "spring": "#6B4FA3",
@@ -76,13 +80,26 @@ def season_of(d):
             5: "spring", 6: "summer", 7: "summer", 8: "summer"}.get(d.month, "autumn")
 
 
+def in_lent(d):
+    """Ash Wednesday through Holy Saturday."""
+    e = easter(d.year)
+    return e - timedelta(days=46) <= d < e
+
+
+def ivy_on(d):
+    """Frosted ivy: Advent through the end of February. Quiet in Lent."""
+    if in_lent(d):
+        return False
+    return active_set(d) == "christmas" or season_of(d) == "winter"
+
+
 def active_set(d):
     """Which decoration set is on today: 'christmas', 'easter' or None."""
     # Christmas: Advent Sunday through Epiphany (Jan 6)
     if (d.month == 1 and d.day <= 6) or d >= advent_start(d.year):
         return "christmas"
     e = easter(d.year)
-    if e - timedelta(days=46) <= d < e:          # Ash Wednesday .. Holy Saturday
+    if in_lent(d):
         return None                              # Lent: quiet on purpose
     if e <= d <= e + timedelta(days=49):         # Easter Sunday .. Pentecost
         return "easter"
@@ -122,7 +139,16 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
 .decor-egg img{width:clamp(7rem,30vw,10rem);margin:0}
 .decor-egg.left img{margin-right:auto}
 .decor-egg.right img{margin-left:auto}
+.decor-foot.ivy{max-width:34rem}
+.decor-foot.ivy img{max-width:15rem}
+.decor-ivy-sep{display:none}
+.decor-ivy-mid{max-width:16rem;margin:.2rem auto 0}
+.decor-ivy-mid img{width:100%}
+.decor .flip{transform:scaleX(-1)}
 @media (max-width:760px){
+ .signs .decor-ivy-sep{display:block;width:11.5rem;margin:-.5rem auto -.5rem}
+ .signs .decor-ivy-sep img{width:100%}
+ .decor-ivy-mid{display:none}
  .decor-band{max-width:none;margin-left:-1.75rem;margin-right:-1.75rem;margin-bottom:.3rem}
  .decor-band img{max-height:none}
  .decor-foot{margin-top:1.6rem}
@@ -148,6 +174,10 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
         else:
             foot = ('<div class="decor decor-foot sprig" aria-hidden="true">'
                     + _img("holly-sprig") + '</div>')
+    elif ivy_on(d) and not is_home:
+        h = zlib.crc32((title or "").encode("utf-8"))
+        foot = ('<div class="decor decor-foot ivy" aria-hidden="true">'
+                + _img(IVY[h % len(IVY)]) + '</div>')
     elif which == "easter":
         h = zlib.crc32((title or "").encode("utf-8"))
         egg = EGGS[h % len(EGGS)]
@@ -155,3 +185,30 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
         foot = (f'<div class="decor decor-egg {side}" aria-hidden="true">'
                 + _img(egg) + '</div>')
     return css, band, foot
+
+
+def decorate_home(home, d=None):
+    """Winter ivy on the home page.
+
+    Phones: a sprig between each pair of stacked signs (the vine is hidden there).
+    Desktop: one sprig under the signs, above the welcome text.
+    """
+    import re
+    d = d or today()
+    if not ivy_on(d):
+        return home
+    def box(name, cls, flip=False):
+        img = _img(name)
+        if flip:
+            img = img.replace("<img ", '<img class="flip" ', 1)
+        return f'<div class="decor {cls}" aria-hidden="true">{img}</div>'
+    seps = [box(IVY[0], "decor-ivy-sep"), box(IVY[1], "decor-ivy-sep", flip=True)]
+    it = iter(seps)
+    home, n = re.subn(r'(</a>)\n(<a class="sign")',
+                      lambda m: m.group(1) + "\n" + next(it) + "\n" + m.group(2), home)
+    if n != 2:
+        return home            # page layout changed; do nothing rather than break it
+    mid = box(IVY[2], "decor-ivy-mid")
+    if home.count('<div class="home-split">') == 1:
+        home = home.replace('<div class="home-split">', mid + '\n<div class="home-split">', 1)
+    return home

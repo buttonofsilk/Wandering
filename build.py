@@ -1024,6 +1024,7 @@ the rest of your day.</p>
 </section>
 </div>
 """
+    home = seasons.decorate_home(home)
     (OUT / "index.html").write_text(page(SITE_TITLE, home, bodyclass="home wide no-saved-link", show_tag=True), encoding="utf-8")
 
     l = items[0]
