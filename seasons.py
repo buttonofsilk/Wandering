@@ -142,13 +142,10 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
 .decor-foot.ivy{max-width:34rem}
 .decor-foot.ivy img{max-width:15rem}
 .decor-ivy-sep{display:none}
-.decor-ivy-mid{max-width:16rem;margin:.2rem auto 0}
-.decor-ivy-mid img{width:100%}
 .decor .flip{transform:scaleX(-1)}
 @media (max-width:760px){
  .signs .decor-ivy-sep{display:block;width:11.5rem;margin:-.5rem auto -.5rem}
  .signs .decor-ivy-sep img{width:100%}
- .decor-ivy-mid{display:none}
  .decor-band{max-width:none;margin-left:-1.75rem;margin-right:-1.75rem;margin-bottom:.3rem}
  .decor-band img{max-height:none}
  .decor-foot{margin-top:1.6rem}
@@ -190,8 +187,8 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
 def decorate_home(home, d=None):
     """Winter ivy on the home page.
 
-    Phones: a sprig between each pair of stacked signs (the vine is hidden there).
-    Desktop: one sprig under the signs, above the welcome text.
+    Phones: a sprig between each pair of stacked signs (the drawn vine is hidden there).
+    Desktop: nothing for now; the drawn vine stays until a painted connecting vine arrives.
     """
     import re
     d = d or today()
@@ -208,7 +205,4 @@ def decorate_home(home, d=None):
                       lambda m: m.group(1) + "\n" + next(it) + "\n" + m.group(2), home)
     if n != 2:
         return home            # page layout changed; do nothing rather than break it
-    mid = box(IVY[2], "decor-ivy-mid")
-    if home.count('<div class="home-split">') == 1:
-        home = home.replace('<div class="home-split">', mid + '\n<div class="home-split">', 1)
     return home
