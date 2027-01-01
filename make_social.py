@@ -26,6 +26,7 @@ BOOK  =(0.02,0.73,0.98,0.97)
 WASH  =0.25
 SIZE  =(1080,1920)
 SITE  ="buttonofsilk.org"
+SAFE_BOTTOM=0.80      # phone apps cover roughly the bottom fifth; keep the address above this line
 NOTICE=("Scripture quotations taken from the (NASB\u00ae) New American Standard Bible\u00ae, "
         "Copyright \u00a9 1960, 1971, 1977, 1995 by The Lockman Foundation. "
         "Used by permission. All rights reserved. www.Lockman.org")
@@ -120,7 +121,7 @@ def render_still(photo_path, title, tagline, scripture, out_path, hero=HERO):
     base = Image.new("RGB", (W,H), PAPERTONE)
     d = ImageDraw.Draw(base)
     m = int(W*0.085); mw = W - 2*m
-    ts, gs, ss, ws = int(W*0.072), int(W*0.045), int(W*0.030), int(W*0.028)
+    ts, gs, ss, ws = int(W*0.066), int(W*0.045), int(W*0.030), int(W*0.028)
     ft, fg, fs, fw = serif(ts), italic(gs), italic(ss), italic(ws)
     lht, lhg = int(ts*1.26), int(gs*1.5)
     tl = wrap(d, title, ft, mw)
@@ -128,13 +129,17 @@ def render_still(photo_path, title, tagline, scripture, out_path, hero=HERO):
     ns = max(11, int(W*0.0165)); fn = italic(ns); lhn = int(ns*1.42)
     nl = wrap(d, NOTICE, fn, mw)
 
-    top_pad = int(H*0.048)
+    top_pad = int(H*0.092)   # phone apps cover the very top (clock, username, audio, search icon)
     head_h  = ss + int(ss*0.95) + len(tl)*lht + (int(ts*0.30) + len(gl)*lhg if gl else 0)
-    # keep the site name inside the safe zone; phone UI covers the bottom strip
+    # the address sits right under the photo, above the strip that phone UI covers
     n_top   = H - int(H*0.026) - len(nl)*lhn
-    url_y   = n_top - int(H*0.018) - ws
     gap     = int(H*0.034)
-    avail   = url_y - int(H*0.030) - (top_pad + head_h + gap)
+    us      = int(W*0.040)
+    fu      = serif(us)
+    pill_h  = int(us*1.75)
+    pill_px = int(us*0.90)
+    overlap = int(pill_h*0.40)     # the address sits on the photo's bottom edge like a label
+    avail   = int(H*SAFE_BOTTOM) - (pill_h - overlap) - (top_pad + head_h + gap)
 
     ph = ImageOps.exif_transpose(Image.open(photo_path)).convert("RGB")
     landscape = ph.width >= ph.height
@@ -146,6 +151,7 @@ def render_still(photo_path, title, tagline, scripture, out_path, hero=HERO):
 
     py = top_pad + head_h + gap + (avail - phh)//2
     photo_bottom = py + phh
+    pill_y = photo_bottom - overlap
 
     h = Image.open(hero).convert("RGB"); HW, HH = h.size
     forest = h.crop((int(FOREST[0]*HW), int(FOREST[1]*HH), int(FOREST[2]*HW), int(FOREST[3]*HH)))
@@ -164,7 +170,11 @@ def render_still(photo_path, title, tagline, scripture, out_path, hero=HERO):
     if inset:
         d.rectangle([(W-pw)//2, py, (W-pw)//2+pw-1, py+phh-1], outline=TAN, width=2)
     base.paste(credit(base, (W-pw)//2, py, pw, phh, W), (0,0))
-    d.text((W//2, url_y), SITE, font=fw, fill=GREEN, anchor="ma")
+    tw = d.textlength(SITE, font=fu)
+    pw2 = int(tw + 2*pill_px); x0 = (W - pw2)//2
+    d.rounded_rectangle([x0, pill_y, x0+pw2, pill_y+pill_h], radius=pill_h//2,
+                        fill=(251,249,242), outline=SAGE, width=2)
+    d.text((W//2, pill_y + pill_h//2), SITE, font=fu, fill=GREEN, anchor="mm")
     draw_lines(d, W//2, n_top, nl, fn, SAGE, lhn)
     base.save(out_path, quality=94)
     return out_path

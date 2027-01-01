@@ -499,7 +499,9 @@ body.quick-exit{--lupine:#6B4FA3}
 .decor-band img{width:100%;max-height:7.5rem;object-fit:contain}
 .decor-foot{max-width:34rem;margin-top:2.2rem}
 .decor-foot img{width:100%;max-width:100%}
-.decor-foot.sprig img{max-width:7rem}
+.decor-foot.tuft img{max-width:7rem}
+.decor-foot.tuft.wide img{max-width:11.5rem}
+.decor-foot.big img{max-width:15rem}
 .decor-foot.divider img{max-width:26rem}
 .decor-egg{max-width:46rem;margin-top:1.6rem;margin-bottom:-.4rem}
 .decor-egg img{width:clamp(7rem,30vw,10rem);margin:0}
@@ -514,13 +516,31 @@ body.quick-exit{--lupine:#6B4FA3}
 .pvine.back{z-index:0}
 .pvine.front{z-index:2}
 .signs.has-pvine .vine,.signs.has-pvine .vine-front{display:none}
+.pvphone{display:none}
+.decor-foot.bouquet{max-width:12rem}
+.decor-foot.bouquet img{max-width:11rem}
+.frame{position:relative;display:block;isolation:isolate}
+.frame-strip{margin:1.5rem 0}
+.frame-hero{margin-top:1.5rem}
+.home-split .frame-hero{margin-top:0}
+.frame>img.hero,.frame>img.strip{margin:0}
+body.prose .strip.scene{max-width:32rem;margin-left:auto;margin-right:auto}
+.frame .corner{position:absolute;height:50%;width:auto;z-index:2;pointer-events:none;user-select:none}
+.frame-strip .corner{height:58%}
+.frame .corner.tl{top:-4%;left:-2%}
+.frame .corner.br{bottom:-4%;right:-2%;transform:rotate(180deg)}
+@media (min-width:761px){.signs.has-pvine .sign+.sign{padding-left:2.3rem}}
 @media (max-width:760px){
  .pvine-box{display:none}
+ .signs.has-pvine{margin-left:.55rem;margin-right:.55rem}
+ .pvphone{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:122.75%;height:113.51%;max-width:none;object-fit:fill;z-index:0;pointer-events:none;user-select:none}
+ .frame-strip .corner{height:64%}
  .decor-band{max-width:none;margin-left:-1.75rem;margin-right:-1.75rem;margin-bottom:.3rem}
  .decor-band img{max-height:none}
  .decor-foot{margin-top:1.6rem}
 }
-@media print{.decor{display:none !important}}
+@media print{.decor,.frame .corner{display:none !important}}
 </style>
 </head>
 <body class="prose no-saved-link">
@@ -549,7 +569,7 @@ body.quick-exit{--lupine:#6B4FA3}
 <div class="decor decor-band" aria-hidden="true"><img src="/decor-holly-bough.webp" width="1200" height="230" alt="" loading="eager" fetchpriority="low" decoding="async"></div>
 <p class="back"><a href="/">&larr; Home</a> <span class="sep">&middot;</span> <a href="/reflections/">All Reflections</a></p>
 <p class="new-here"><a href="/trailhead-guide/">New here? Start with the Trailhead Guide &rarr;</a></p>
-<img class="strip" src="/hero.jpg" alt="An open Bible with a forest and stream growing from its pages">
+<img class="strip scene" src="/decor-nativity.webp" width="1100" height="743" alt="Mary and Joseph beside the newborn Jesus, wrapped in cloths and lying in a manger" style="aspect-ratio:1100/743;object-fit:contain;height:auto">
 <article>
 <h1>What Is My Heart Meditating On?</h1>
 <div class="meta">November 19, 2026 &middot; <span class="scripture"><a href="https://www.biblegateway.com/passage/?search=Isaiah+33%3A17-24&version=NASB1995" target="_blank" rel="noopener">Isaiah 33:17-24</a></span></div>
@@ -565,7 +585,7 @@ body.quick-exit{--lupine:#6B4FA3}
 <p class="saved-here"><a href="/reconciled-to-god/">What does it mean to be reconciled to God?</a></p>
 <nav class="walk"><a class="prev" href="/2026-11-18-isaiah-33-7-17/"><span class="dir">&larr; Previous</span><span class="ttl">Isaiah 33:7-17</span></a><span class="here">Isaiah 33:17-24</span><a class="next" href="/2026-11-23-isaiah-34-35/"><span class="dir">Next &rarr;</span><span class="ttl">Isaiah 34-35</span></a></nav>
 <p class="invite">I would love to hear from you.<a href="mailto:hope@buttonofsilk.org">hope@buttonofsilk.org</a></p>
-<div class="decor decor-foot" aria-hidden="true"><img src="/decor-nativity.webp" width="1100" height="743" alt="" loading="lazy" decoding="async"></div>
+<div class="decor decor-foot divider" aria-hidden="true"><img src="/decor-poinsettia-divider.webp" width="900" height="243" alt="" loading="lazy" decoding="async"></div>
 <footer><a class="saved-link" href="/reconciled-to-god/">What does it mean to be reconciled to God?</a><a class="foot-link fl-about" href="/about/">Button of Silk</a> &middot; <a class="foot-link fl-guide" href="/your-guide/">Hope A Little</a><span class="translation-note">Scripture quotations taken from the (NASB&reg;) New American Standard Bible&reg;, Copyright &copy; 1960, 1971, 1977, 1995, 2020 by The Lockman Foundation. Used by permission. All rights reserved. <a href="https://www.lockman.org" target="_blank" rel="noopener">www.Lockman.org</a></span></footer>
 
 </div>

@@ -331,6 +331,7 @@ NAV = """<div class="trail-wrap">
 
 def page(title, content, desc=None, bodyclass="", nav=NAV, show_tag=False, back_link=None, new_here=False, noindex=False, after_footer=""):
     _dcss, _dband, _dfoot = seasons.decor(title, show_tag, bodyclass, new_here)
+    content = seasons.frame(content, bodyclass, show_tag, new_here)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
