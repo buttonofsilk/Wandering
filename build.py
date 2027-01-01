@@ -398,7 +398,7 @@ details[open] > summary::before{{transform:rotate(90deg)}}
 .scripture a:hover,.alongside a:hover{{color:var(--lupine)}}
 .further{{margin:2rem 0 0;font-style:italic;color:var(--sage);font-size:.95rem}}
 .further a{{color:inherit;text-decoration:none;border-bottom:1px dotted var(--sage)}}
-.further a:hover{{color:var(--green)}}
+.further a:hover{{color:var(--lupine)}}
 .alongside{{color:var(--muted);font-style:italic;font-size:.85rem;
  opacity:.8;margin:-1.1rem 0 1.5rem}}
 audio{{width:100%;margin:1.5rem 0}}
@@ -453,12 +453,12 @@ audio::-webkit-media-controls-time-remaining-display{{color:var(--green);
 ul.list{{list-style:none;padding:0}}
 ul.list li{{padding:1rem 0;border-bottom:1px solid var(--tan)}}
 ul.list a{{text-decoration:none;font-size:1.15rem}}
-ul.list a:hover{{text-decoration:underline}}
+ul.list a:hover{{color:var(--lupine);text-decoration:underline}}
 ul.list .sub{{color:var(--muted);font-size:.88rem;margin-top:.2rem}}
 .welcome p{{margin:1.5rem 0}}
 .today h3{{margin:0 0 .3rem;font-size:1.4rem}}
 .today h3 a{{text-decoration:none;color:var(--green)}}
-.today h3 a:hover{{text-decoration:underline}}
+.today h3 a:hover{{color:var(--lupine);text-decoration:underline}}
 .hero{{width:100%;max-width:none;aspect-ratio:2/1;height:auto;object-fit:cover;object-position:center 78%;display:block;margin-top:1.5rem}}
 .home-split{{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;
  align-items:center;margin-top:4.5rem}}
@@ -476,7 +476,7 @@ body.prose .strip{{width:100%;max-width:100%;margin-left:0;transform:none}}
 .enter{{text-align:center;margin:0.4rem 0 0.8rem}}
 .enter a{{display:inline-block;text-decoration:none;font-size:1.5rem;color:var(--green)}}
 .enter a:hover{{color:var(--lupine)}}
-.enter a:hover .sprig{{color:var(--green)}}
+.enter a:hover .sprig{{color:var(--lupine)}}
 .enter-row{{text-align:center;margin:0.6rem 0 0}}
 .menu-corner{{display:flex;justify-content:flex-end;margin:0 0 .3rem}}
 @media (max-width:600px){{
@@ -543,14 +543,14 @@ body.prose .strip{{width:100%;max-width:100%;margin-left:0;transform:none}}
 .back{{text-align:center;margin:.2rem 0 0}}
 .back a{{display:inline-block;padding:.4rem .6rem;font-size:1.1rem;
  font-style:italic;color:var(--sage);text-decoration:none}}
-.back a:hover{{color:var(--green)}}
+.back a:hover{{color:var(--lupine)}}
 .back .sep{{color:var(--tan);margin:0 .3rem}}
 .podcast-links{{display:flex;gap:2.2rem;flex-wrap:wrap;justify-content:center;margin:1.5rem 0 0}}
 .podcast-links a{{color:var(--green);text-decoration:none;font-style:italic;font-size:1.1rem}}
 .podcast-links a:hover{{color:var(--lupine)}}
 .leaf{{width:1.4rem;height:.85rem;vertical-align:middle;color:var(--sage);
  display:inline-block;margin-left:.35rem;opacity:.7}}
-.podcast-links a:hover .leaf{{color:var(--green);opacity:1}}
+.podcast-links a:hover .leaf{{color:var(--lupine);opacity:1}}
 .sr-only{{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
 .inbox-bridge{{text-align:center;font-style:italic;color:var(--green);margin:1.1rem 0 0}}
@@ -626,7 +626,7 @@ body.list-cols .wrap h2{{margin-top:2rem}}
 .ref{{position:relative;display:inline-block}}
 .ref-open{{background:none;border:none;padding:0;font:inherit;color:inherit;
  cursor:pointer;border-bottom:1px dotted var(--sage);text-align:left}}
-.ref-open:hover{{color:var(--green)}}
+.ref-open:hover{{color:var(--lupine)}}
 .ref-text{{display:none;position:absolute;left:0;top:100%;z-index:40;
  width:min(24rem,80vw);margin-top:.4rem;padding:1rem 1.1rem;
  background:var(--paper);border:1px solid var(--tan);
@@ -642,7 +642,7 @@ body.list-cols .wrap h2{{margin-top:2rem}}
  text-align:center;font-style:italic;color:var(--sage);
  font-size:.88rem;line-height:1.7;opacity:.85}}
 .trail-aside a{{color:var(--sage);border-bottom:1px dotted var(--sage)}}
-.trail-aside a:hover{{color:var(--green)}}
+.trail-aside a:hover{{color:var(--lupine)}}
 .safety{{background:var(--paper);border:1px solid var(--sage);
  border-left:4px solid var(--sage);padding:1.15rem 1.35rem;
  margin:1.4rem 0 2.2rem;border-radius:2px}}
@@ -784,7 +784,7 @@ h3{{color:var(--green);font-weight:600;font-size:1.1rem;margin:1.8rem 0 .3rem}}
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%233D6B80'%3E%3Cellipse cx='12' cy='5.8' rx='1.9' ry='3.7'/%3E%3Cellipse cx='12' cy='18.2' rx='1.9' ry='3.7'/%3E%3Cellipse cx='12' cy='5.8' rx='1.9' ry='3.7' transform='rotate(45 12 12)'/%3E%3Cellipse cx='12' cy='18.2' rx='1.9' ry='3.7' transform='rotate(45 12 12)'/%3E%3Cellipse cx='12' cy='5.8' rx='1.9' ry='3.7' transform='rotate(90 12 12)'/%3E%3Cellipse cx='12' cy='18.2' rx='1.9' ry='3.7' transform='rotate(90 12 12)'/%3E%3Cellipse cx='12' cy='5.8' rx='1.9' ry='3.7' transform='rotate(135 12 12)'/%3E%3Cellipse cx='12' cy='18.2' rx='1.9' ry='3.7' transform='rotate(135 12 12)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%231A2D1D'/%3E%3C/svg%3E") no-repeat center/contain}}
 .split-menu .sub-list li:hover::before{{opacity:1}}
 .split-menu .sub-list li a{{font-size:1.1rem;color:var(--sage)}}
-.split-menu .sub-list li a:hover{{color:var(--green)}}
+.split-menu .sub-list li a:hover{{color:var(--lupine)}}
 footer .foot-link{{color:inherit;text-decoration:none;
  border-bottom:1px dotted var(--tan)}}
 footer .foot-link:hover{{color:var(--green);border-bottom-color:var(--lupine)}}
@@ -793,7 +793,7 @@ body.on-about .fl-about,body.on-guide .fl-guide{{
 footer .saved-link{{display:block;margin:0 auto 1.4rem;font-size:1.15rem;
  font-style:italic;color:var(--green);text-decoration:none;
  padding-bottom:.9rem;border-bottom:1px solid var(--tan);max-width:22rem}}
-footer .saved-link:hover{{color:var(--green)}}
+footer .saved-link:hover{{color:var(--lupine)}}
 body.no-saved-link footer .saved-link{{display:none}}
 .translation-note{{display:block;font-size:.72rem;font-style:italic;opacity:.65;
  margin:.6rem auto 0;max-width:34rem;line-height:1.55}}
