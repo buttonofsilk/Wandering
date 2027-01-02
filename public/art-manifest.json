@@ -1,0 +1,726 @@
+{
+"corner-christmas-about": [
+420,
+306
+],
+"corner-christmas-exploring": [
+420,
+445
+],
+"corner-christmas-home": [
+420,
+430
+],
+"corner-christmas-reflections": [
+420,
+379
+],
+"corner-easter-about": [
+420,
+379
+],
+"corner-easter-dawn-about": [
+420,
+441
+],
+"corner-easter-dawn-exploring": [
+420,
+441
+],
+"corner-easter-dawn-home": [
+420,
+451
+],
+"corner-easter-dawn-reflections": [
+420,
+394
+],
+"corner-easter-exploring": [
+420,
+465
+],
+"corner-easter-home": [
+420,
+430
+],
+"corner-easter-reflections": [
+420,
+354
+],
+"corner-fall-about": [
+420,
+382
+],
+"corner-fall-exploring": [
+420,
+405
+],
+"corner-fall-home": [
+420,
+404
+],
+"corner-fall-reflections": [
+420,
+327
+],
+"corner-holy-about": [
+420,
+424
+],
+"corner-holy-exploring": [
+420,
+444
+],
+"corner-holy-home": [
+420,
+429
+],
+"corner-holy-reflections": [
+420,
+411
+],
+"corner-july-about": [
+420,
+419
+],
+"corner-july-exploring": [
+420,
+427
+],
+"corner-july-home": [
+420,
+455
+],
+"corner-july-reflections": [
+420,
+377
+],
+"corner-spring-about": [
+420,
+444
+],
+"corner-spring-exploring": [
+420,
+430
+],
+"corner-spring-home": [
+420,
+377
+],
+"corner-spring-reflections": [
+420,
+355
+],
+"corner-summer-about": [
+420,
+419
+],
+"corner-summer-exploring": [
+420,
+401
+],
+"corner-summer-home": [
+420,
+413
+],
+"corner-summer-reflections": [
+420,
+372
+],
+"corner-thanksgiving-about": [
+420,
+410
+],
+"corner-thanksgiving-exploring": [
+420,
+409
+],
+"corner-thanksgiving-home": [
+420,
+403
+],
+"corner-thanksgiving-reflections": [
+420,
+402
+],
+"corner-winter-about": [
+420,
+329
+],
+"corner-winter-exploring": [
+420,
+499
+],
+"corner-winter-home": [
+420,
+379
+],
+"corner-winter-reflections": [
+420,
+232
+],
+"divider-christmas-christmas-holly": [
+1200,
+163,
+"Christmas holly",
+85
+],
+"divider-christmas-christmas-lights": [
+1200,
+175,
+"Christmas lights",
+86
+],
+"divider-christmas-oranges-and-cinnamon": [
+1200,
+173,
+"Oranges and cinnamon",
+80
+],
+"divider-dawn-easter-morning-daylilies": [
+1200,
+178,
+"Easter morning daylilies",
+84
+],
+"divider-early-spring-violet-crocuses": [
+1200,
+160,
+"Violet crocuses",
+87
+],
+"divider-early-spring-willow-and-snowdrops": [
+1200,
+157,
+"Willow and snowdrops",
+70
+],
+"divider-easter-speckled-easter-eggs": [
+1200,
+169,
+"Speckled Easter eggs",
+88
+],
+"divider-fall-maple-and-acorns": [
+1200,
+178,
+"Maple and acorns",
+77
+],
+"divider-fall-pears-and-berries": [
+1200,
+176,
+"Pears and berries",
+92
+],
+"divider-holy-closed-daylilies": [
+1200,
+144,
+"Closed daylilies",
+83
+],
+"divider-july-july-party-lights": [
+1200,
+135,
+"July party lights",
+76
+],
+"divider-scripture-grapevine": [
+1200,
+164,
+"Grapevine",
+82
+],
+"divider-scripture-olive-branch": [
+1200,
+153,
+"Olive branch",
+81
+],
+"divider-spring-apple-blossom-butterfly": [
+1200,
+156,
+"Apple blossom butterfly",
+71
+],
+"divider-spring-lilacs-and-butterfly": [
+1200,
+181,
+"Lilacs and butterfly",
+90
+],
+"divider-spring-wisteria": [
+1200,
+187,
+"Wisteria",
+72
+],
+"divider-summer-lavender-and-swallowtail": [
+1200,
+175,
+"Lavender and swallowtail",
+75
+],
+"divider-summer-rambling-rose": [
+1200,
+176,
+"Rambling rose",
+91
+],
+"divider-summer-summer-wildflowers": [
+1200,
+159,
+"Summer wildflowers",
+73
+],
+"divider-summer-wild-strawberries": [
+1200,
+150,
+"Wild strawberries",
+74
+],
+"divider-thanksgiving-pumpkin-tendrils": [
+1200,
+168,
+"Pumpkin tendrils",
+78
+],
+"divider-thanksgiving-wheat-and-figs": [
+1200,
+156,
+"Wheat and figs",
+79
+],
+"divider-winter-frosted-spruce": [
+1200,
+153,
+"Frosted spruce",
+69
+],
+"divider-woodland-fiddleheads": [
+1200,
+156,
+"Fiddleheads",
+89
+],
+"scene-advent-following-the-star": [
+768,
+512,
+"Following the star",
+40
+],
+"scene-advent-lamp-in-the-window": [
+768,
+512,
+"Lamp in the window",
+37
+],
+"scene-advent-mary-and-jesus": [
+768,
+512,
+"Mary and Jesus",
+39
+],
+"scene-advent-shepherds-in-the-fields": [
+768,
+512,
+"Shepherds in the fields",
+38
+],
+"scene-christmas-christmas-eve-on-main-street": [
+768,
+512,
+"Christmas Eve on Main Street",
+36
+],
+"scene-christmas-lights-on-the-farmhouse": [
+768,
+512,
+"Lights on the farmhouse",
+33
+],
+"scene-christmas-nativity-on-the-mantel": [
+768,
+512,
+"Nativity on the mantel",
+35
+],
+"scene-christmas-tabby-by-the-tree": [
+768,
+512,
+"Tabby by the tree",
+34
+],
+"scene-easter-breakfast-on-the-shore": [
+768,
+512,
+"Breakfast on the shore",
+49
+],
+"scene-easter-daylilies-by-the-open-tomb": [
+768,
+512,
+"Daylilies by the open tomb",
+47
+],
+"scene-easter-linen-in-the-tomb": [
+768,
+512,
+"Linen in the tomb",
+56
+],
+"scene-easter-looking-out-of-the-tomb": [
+768,
+512,
+"Looking out of the tomb",
+45
+],
+"scene-easter-on-the-way-with-spices": [
+768,
+512,
+"On the way with spices",
+46
+],
+"scene-easter-sunrise-over-jerusalem": [
+768,
+512,
+"Sunrise over Jerusalem",
+48
+],
+"scene-easter-the-road-to-emmaus": [
+768,
+512,
+"The road to Emmaus",
+50
+],
+"scene-evergreen-baskets-of-bread": [
+768,
+512,
+"Baskets of bread",
+55
+],
+"scene-evergreen-burning-bush": [
+768,
+512,
+"Burning bush",
+57
+],
+"scene-evergreen-nets-on-the-shore": [
+768,
+512,
+"Nets on the shore",
+53
+],
+"scene-evergreen-open-prison-door": [
+768,
+512,
+"Open prison door",
+63
+],
+"scene-evergreen-pool-of-bethesda": [
+768,
+512,
+"Pool of Bethesda",
+62
+],
+"scene-evergreen-reaching-for-his-garment": [
+768,
+512,
+"Reaching for his garment",
+61
+],
+"scene-evergreen-sheep-beside-still-waters": [
+768,
+512,
+"Sheep beside still waters",
+60
+],
+"scene-evergreen-stone-jars-at-cana": [
+768,
+512,
+"Stone jars at Cana",
+54
+],
+"scene-evergreen-the-potters-workshop": [
+768,
+512,
+"The potter\u2019s workshop",
+59
+],
+"scene-evergreen-two-cats-at-the-screen-door": [
+767,
+512,
+"Two cats at the screen door",
+68
+],
+"scene-evergreen-violet-among-ashes": [
+768,
+512,
+"Violet among ashes",
+64
+],
+"scene-evergreen-water-in-the-dry-ground": [
+768,
+512,
+"Water in the dry ground",
+58
+],
+"scene-fall-apples-in-the-orchard": [
+768,
+512,
+"Apples in the orchard",
+23
+],
+"scene-fall-bible-by-the-stream": [
+900,
+600
+],
+"scene-fall-country-church-in-autumn": [
+768,
+512,
+"Country church in autumn",
+22
+],
+"scene-fall-covered-bridge-in-the-maples": [
+768,
+512,
+"Covered bridge in the maples",
+21
+],
+"scene-fall-deer-on-the-trail": [
+768,
+512,
+"Deer on the trail",
+24
+],
+"scene-gospel-the-storm-on-galilee": [
+768,
+512,
+"The storm on Galilee",
+52
+],
+"scene-gospel-water-jar-at-the-well": [
+768,
+512,
+"Water jar at the well",
+51
+],
+"scene-holy-crown-of-thorns": [
+768,
+512,
+"Crown of thorns",
+43
+],
+"scene-holy-gethsemane-by-moonlight": [
+768,
+512,
+"Gethsemane by moonlight",
+42
+],
+"scene-holy-palms-on-the-road": [
+768,
+512,
+"Palms on the road",
+41
+],
+"scene-holy-the-sealed-tomb": [
+768,
+512,
+"The sealed tomb",
+44
+],
+"scene-july-bicycle-ready-for-the-parade": [
+768,
+512,
+"Bicycle ready for the parade",
+15
+],
+"scene-july-bunting-on-the-front-porch": [
+768,
+512,
+"Bunting on the front porch",
+13
+],
+"scene-july-countryside": [
+900,
+606
+],
+"scene-july-fireworks-from-the-dock": [
+768,
+512,
+"Fireworks from the dock",
+19
+],
+"scene-july-flags-along-main-street": [
+768,
+512,
+"Flags along Main Street",
+14
+],
+"scene-july-lemonade-at-the-lake": [
+768,
+512,
+"Lemonade at the lake",
+17
+],
+"scene-july-puppy-under-the-party-lights": [
+768,
+512,
+"Puppy under the party lights",
+20
+],
+"scene-july-red-pickup-by-the-barn": [
+768,
+512,
+"Red pickup by the barn",
+16
+],
+"scene-july-sparklers-at-twilight": [
+768,
+512,
+"Sparklers at twilight",
+18
+],
+"scene-pin-the-little-recording-closet": [
+767,
+512,
+"The little recording closet",
+66
+],
+"scene-spring-daffodils-and-yellow-boots": [
+768,
+512,
+"Daffodils and yellow boots",
+7
+],
+"scene-spring-lilacs-after-the-rain": [
+768,
+512,
+"Lilacs after the rain",
+5
+],
+"scene-spring-lilacs-after-the-storm": [
+769,
+512,
+"Lilacs after the storm",
+67
+],
+"scene-spring-rabbit-on-the-bluebell-trail": [
+768,
+512,
+"Rabbit on the bluebell trail",
+8
+],
+"scene-spring-robin-eggs-in-the-dogwood": [
+768,
+512,
+"Robin eggs in the dogwood",
+6
+],
+"scene-summer-butterfly-by-the-porch-swing": [
+768,
+512,
+"Butterfly by the porch swing",
+9
+],
+"scene-summer-fireflies-and-the-tortie": [
+768,
+512,
+"Fireflies and the tortie",
+12
+],
+"scene-summer-sunflowers-by-the-barn": [
+768,
+512,
+"Sunflowers by the barn",
+11
+],
+"scene-summer-two-logs-across-the-creek": [
+768,
+512,
+"Two logs across the creek",
+10
+],
+"scene-thanksgiving-bread-and-an-open-bible": [
+768,
+512,
+"Bread and an open Bible",
+29
+],
+"scene-thanksgiving-harvest-under-the-trees": [
+768,
+512,
+"Harvest under the trees",
+31
+],
+"scene-thanksgiving-mums-and-a-sleeping-dog": [
+767,
+512,
+"Mums and a sleeping dog",
+25
+],
+"scene-thanksgiving-passing-the-bowl": [
+768,
+512,
+"Passing the bowl",
+32
+],
+"scene-thanksgiving-pies-cooling-by-the-window": [
+769,
+512,
+"Pies cooling by the window",
+26
+],
+"scene-thanksgiving-prayers-through-the-window": [
+769,
+512,
+"Prayers through the window",
+28
+],
+"scene-thanksgiving-table": [
+900,
+603
+],
+"scene-thanksgiving-table-set-for-dinner": [
+767,
+512,
+"Table set for dinner",
+27
+],
+"scene-thanksgiving-the-family-is-here": [
+768,
+512,
+"The family is here",
+30
+],
+"scene-thanksgiving-the-morning-after-thanksgiving": [
+769,
+512,
+"The morning after Thanksgiving",
+65
+],
+"scene-winter-bible-and-coffee-on-a-winter-quilt": [
+768,
+512,
+"Bible and coffee on a winter quilt",
+2
+],
+"scene-winter-cardinal-by-the-snowy-farmhouse": [
+768,
+512,
+"Cardinal by the snowy farmhouse",
+1
+],
+"scene-winter-fox-on-the-path-home": [
+768,
+512,
+"Fox on the path home",
+4
+],
+"scene-winter-sunlight-on-the-frozen-creek": [
+768,
+512,
+"Sunlight on the frozen creek",
+3
+]
+}

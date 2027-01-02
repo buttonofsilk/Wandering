@@ -4,6 +4,7 @@ slug: how-i-use-ai
 crop: 60
 back_to: Exploring
 back_url: /exploring/
+scene: the-little-recording-closet
 ---
 
 AI is part of the structure behind Wandering Through God's Word with Wonder, but it is not where my reflections begin.

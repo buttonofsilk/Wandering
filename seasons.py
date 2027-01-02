@@ -19,7 +19,8 @@ a pair of photo-corner pieces on the hero/strip image.
 To add a season later: drop its art into static/ as decor-NAME.webp, add the
 sizes to ART below, and add a rule to vine_set().
 """
-import os, re, zlib
+import html, json, os, re, sys, zlib
+from pathlib import Path
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -83,6 +84,19 @@ ART = {
     "daylily-dawn": (560, 286),
     "corner-holy": (420, 425),
     "corner-christmas": (420, 418),
+    "visitor-winter-cardinal": (420, 424),
+    "visitor-winter-rabbit": (420, 401),
+    "visitor-winter-tracks": (420, 445),
+    "visitor-spring-butterfly": (420, 466),
+    "visitor-spring-ladybug": (420, 360),
+    "visitor-spring-robin": (420, 406),
+    "visitor-summer-dragonfly": (420, 323),
+    "visitor-summer-honeybee": (420, 328),
+    "visitor-summer-hummingbird": (420, 374),
+    "visitor-fall-chickadee": (420, 376),
+    "visitor-fall-chipmunk": (420, 339),
+    "visitor-fall-squirrel": (420, 411),
+    "chrysalis-emerging": (560, 583),
 }
 EGGS = [k for k in ART if k.startswith("egg-")]
 IVY = ["ivy-frosted-arc", "ivy-winterberry", "ivy-blue-spruce"]
@@ -91,6 +105,207 @@ IVY = ["ivy-frosted-arc", "ivy-winterberry", "ivy-blue-spruce"]
 ACCENTS = {"winter": "#5E5A8C", "spring": "#6B4FA3",
            "summer": "#7E46A6", "autumn": "#69445F"}
 BASE_ACCENT = "#6B4FA3"
+
+
+TITLES, ORDER = {}, {}      # picture name -> title (used as alt text), picture name -> story order
+
+
+def _load_manifest():
+    """art.py (the art inbox) lists every picture it adds, with sizes (and, for Ducky's
+    catalog, titles and story order), in static/art-manifest.json. Reading it here means
+    new art needs no code edits."""
+    mf = Path(__file__).resolve().parent / "static" / "art-manifest.json"
+    try:
+        data = json.loads(mf.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    for k, v in data.items():
+        ART[k] = (int(v[0]), int(v[1]))
+        if len(v) > 2 and v[2]:
+            TITLES[k] = str(v[2])
+        if len(v) > 3:
+            ORDER[k] = int(v[3])
+
+
+_load_manifest()
+
+COLLECTIONS = ("easter-dawn", "thanksgiving", "christmas", "evergreen", "summer", "spring",
+               "winter", "easter", "july", "holy", "fall", "advent", "gospel", "pin")
+NEVER_ROTATE = {"holy", "gospel", "pin"}     # only on their own day, or when a page asks for them
+
+
+def quiet_day(d):
+    """Good Friday and Holy Saturday: no animals, no cheer, just the quiet art."""
+    e = easter(d.year)
+    return e - timedelta(days=2) <= d < e
+
+
+def visitors(d):
+    """Every visitor picture for the season (new ones join automatically)."""
+    s = season_of(d)
+    tag = "fall" if s == "autumn" else s
+    return sorted(k for k in ART if k.startswith(f"visitor-{tag}-"))
+
+
+def week_index(d):
+    """Counts weeks (Monday to Sunday). Main pictures change once a week."""
+    return (d.toordinal() - 1) // 7
+
+
+def page_key(content, d, is_home=False):
+    """A stable number that picks art for one page: its heading text, so every
+    page keeps its own pick. The home page is 0 (it follows the week)."""
+    if is_home:
+        return 0
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", content, re.S)
+    return zlib.crc32((m.group(1) if m else "").encode("utf-8"))
+
+
+def _coll_of(rest):
+    for c in sorted(COLLECTIONS, key=len, reverse=True):
+        if rest.startswith(c + "-"):
+            return c
+    return None
+
+
+def _art_tags(d):
+    """Which collections are in season today."""
+    s = season_of(d)
+    cs = corner_set(d)
+    tags = {"fall" if s == "autumn" else s, cs, "evergreen"}
+    if cs == "christmas":
+        tags |= {"advent", "christmas"}
+    return tags
+
+
+def _paintings():
+    """(file name, collection or None) for hero.jpg and every hero-*.jpg in static/."""
+    here = Path(__file__).resolve().parent / "static"
+    out = [("hero.jpg", None)]
+    for f in sorted(here.glob("hero-*.jpg")):
+        out.append((f.name, _coll_of(f.stem[len("hero-"):] + "-")))
+    return out
+
+
+def _scenes(coll):
+    """Big scenes in a collection, in Ducky's story order (anything without an order first)."""
+    return sorted((k for k in ART if k.startswith("scene-") and _coll_of(k[len("scene-"):]) == coll),
+                  key=lambda k: (ORDER.get(k, 0), k))
+
+
+def _scene_key(coll, frag):
+    """The scene in a collection named ...-frag, or None."""
+    for k in _scenes(coll):
+        if k == f"scene-{coll}-{frag}":
+            return k
+    return None
+
+
+def _named(*pairs):
+    return [k for k in (_scene_key(c, f) for c, f in pairs) if k]
+
+
+def find_scene(slug):
+    """Look a scene up by its short name, for the  scene:  line in a reflection or page."""
+    s = re.sub(r"[^a-z0-9]+", "-", str(slug).lower()).strip("-")
+    s = re.sub(r"^scene-", "", s)
+    for k in sorted(ART):
+        if not k.startswith("scene-"):
+            continue
+        rest = k[len("scene-"):]
+        c = _coll_of(rest)
+        if rest == s or (c and rest[len(c) + 1:] == s):
+            return k
+    return None
+
+
+def _alt(k, default="A watercolor scene from Button of Silk"):
+    t = TITLES.get(k)
+    return html.escape(f"A watercolor painting: {t}" if t else default, quote=True)
+
+
+def _story(name):
+    """The pictures of a told-in-order window, in order."""
+    if name == "advent":
+        return _named(("advent", "lamp-in-the-window"), ("christmas", "lights-on-the-farmhouse"),
+                      ("advent", "shepherds-in-the-fields"), ("christmas", "tabby-by-the-tree"),
+                      ("christmas", "christmas-eve-on-main-street")) or _scenes("advent")
+    if name == "christmastide":
+        return _named(("advent", "mary-and-jesus"), ("christmas", "nativity-on-the-mantel"),
+                      ("christmas", "lights-on-the-farmhouse"), ("christmas", "tabby-by-the-tree"))
+    if name == "thanksgiving":
+        return [k for k in _scenes("thanksgiving") if not k.endswith("-the-morning-after-thanksgiving")]
+    if name == "july":
+        return [k for k in _scenes("july") if not k.endswith("-fireworks-from-the-dock")]
+    if name == "easter":
+        return _named(("easter", "linen-in-the-tomb"), ("easter", "daylilies-by-the-open-tomb"),
+                      ("easter", "sunrise-over-jerusalem"), ("easter", "the-road-to-emmaus"),
+                      ("easter", "breakfast-on-the-shore")) or _scenes("easter")
+    return []
+
+
+def _window(d):
+    """(story, first day, last day) when a told-in-order window is open: Advent,
+    Christmastide, Thanksgiving month, July 1-7, Easter to Pentecost."""
+    y = d.year
+    e, tg = easter(y), thanksgiving(y)
+    for name, s, t in (("advent", advent_start(y), date(y, 12, 23)),
+                       ("christmastide", date(y, 12, 26), date(y + 1, 1, 5)),
+                       ("christmastide", date(y - 1, 12, 26), date(y, 1, 5)),
+                       ("thanksgiving", date(y, 11, 1), tg),
+                       ("july", date(y, 7, 1), date(y, 7, 7)),
+                       ("easter", e + timedelta(days=1), e + timedelta(days=49))):
+        if s <= d <= t:
+            return name, s, t
+    return None
+
+
+def _pinned(d):
+    """Days with one fixed picture inside a story: the morning after Thanksgiving, fireworks on the 4th."""
+    tg = thanksgiving(d.year)
+    if d in (tg + timedelta(days=1), tg + timedelta(days=2)):
+        return _scene_key("thanksgiving", "the-morning-after-thanksgiving")
+    if d == date(d.year, 7, 4):
+        return _scene_key("july", "fireworks-from-the-dock")
+    return None
+
+
+def story_pick(d, key=0, is_home=True):
+    """Today's picture in a story that is told as the days pass, or None.
+    The home page follows the story day by day; other pages run a step behind
+    (one of two, by page) so the same picture is not everywhere at once."""
+    pin = _pinned(d)
+    if pin:
+        return pin
+    w = _window(d)
+    if not w:
+        return None
+    name, s, t = w
+    names = _story(name)
+    if not names:
+        return None
+    i = min(len(names) - 1, ((d - s).days * len(names)) // ((t - s).days + 1))
+    if not is_home:
+        i = max(0, i - (key % 2))
+    return names[i]
+
+
+def main_picture(d, key, paintings_only=False, story=True, is_home=False):
+    """The main picture for a page this week: ("painting", "hero-x.jpg") or ("scene", "scene-x").
+    Home and reflection pages follow a story when one is on (Advent, Thanksgiving, July 1-7...).
+    Otherwise it is a weekly pick from everything in season: main paintings and big scenes,
+    each page offset by its own key, held steady all week."""
+    if story and not paintings_only:
+        pick = story_pick(d, key, is_home)
+        if pick:
+            return "scene", pick
+    tags = _art_tags(d)
+    pool = [("painting", f) for f, c in _paintings() if c is None or c in tags]
+    if not paintings_only:
+        pool += [("scene", k) for k in ART if k.startswith("scene-")
+                 and _coll_of(k[len("scene-"):]) in tags and _coll_of(k[len("scene-"):]) not in NEVER_ROTATE]
+    pool.sort(key=lambda x: x[1])
+    return pool[(key + week_index(d)) % len(pool)]
 
 
 def today():
@@ -183,30 +398,108 @@ def flags_on(d):
     return d.month == 7 and 1 <= d.day <= 7
 
 
-def scene_of_day(d):
-    """The one-day paintings that replace the hero photo on the home page and on
-    reflection pages: the nativity (Dec 24 to Jan 6), Good Friday, Easter morning.
-    Returns (art name, alt text) or None. They go at the top of the page, where
-    people on phones actually look, not above the footer."""
+def scene_of_day(d, is_home=True, key=0):
+    """The one-day paintings that replace the main picture on the home page and on
+    reflection pages: Palm Sunday, Maundy Thursday, Good Friday, Holy Saturday, Easter
+    morning, the nativity (Dec 24-25), Epiphany (Jan 6). Returns (art name, alt text) or None.
+    The home page keeps the long-standing pictures; reflection pages get Ducky's companions
+    when they exist. They go at the top of the page, where people on phones actually look."""
     e = easter(d.year)
-    if d == e - timedelta(days=2):
+
+    def one(k, alt=None):
+        return (k, alt or _alt(k)) if k and k in ART else None
+
+    def pool(*keys):
+        ks = [k for k in keys if k and k in ART]
+        return one(ks[key % len(ks)]) if ks else None
+
+    if d == e - timedelta(days=7):                                   # Palm Sunday
+        return one(_scene_key("holy", "palms-on-the-road"))
+    if d == e - timedelta(days=3):                                   # Maundy Thursday
+        return one(_scene_key("holy", "gethsemane-by-moonlight"))
+    if d == e - timedelta(days=2):                                   # Good Friday
+        crown = _scene_key("holy", "crown-of-thorns")
+        if crown and not is_home:
+            return one(crown)
         return ("scene-good-friday",
                 "Three wooden crosses on a hill at sunset, the crown of thorns resting on a rock in front")
-    if d == e:
-        return ("scene-resurrection",
+    if d == e - timedelta(days=1):                                   # Holy Saturday: sealed, quiet
+        return one(_scene_key("holy", "the-sealed-tomb"))
+    if d == e:                                                       # Easter morning
+        home = ("scene-resurrection",
                 "The empty tomb at sunrise, the stone rolled away and wildflowers in bloom")
-    if (d.month == 12 and d.day >= 24) or (d.month == 1 and d.day <= 6):
-        return ("nativity", "Mary and Joseph beside the newborn Jesus, wrapped in cloths and lying in a manger")
+        if is_home:
+            return home
+        return pool("scene-resurrection", _scene_key("easter", "looking-out-of-the-tomb"),
+                    _scene_key("easter", "on-the-way-with-spices"),
+                    _scene_key("easter", "daylilies-by-the-open-tomb"),
+                    _scene_key("easter", "sunrise-over-jerusalem")) or home
+    nativity = ("nativity", "Mary and Joseph beside the newborn Jesus, wrapped in cloths and lying in a manger")
+    if d.month == 12 and d.day in (24, 25):
+        mantel = _scene_key("christmas", "nativity-on-the-mantel")
+        if mantel and not is_home and key % 2:
+            return one(mantel)
+        return nativity
+    if d.month == 1 and d.day == 6:                                  # Epiphany
+        return one(_scene_key("advent", "following-the-star")) or nativity
+    if (d.month == 12 and d.day >= 26) or (d.month == 1 and d.day <= 5):
+        if not _story("christmastide"):                              # no Christmastide art yet
+            return nativity
     return None
 
 
 def corner_set(d):
-    """Photo-corner art: Christmas holly from Advent to Epiphany, the tomb-stone
-    buds on Good Friday and Holy Saturday, else the season."""
+    """Which family of photo corners is in season.
+
+    christmas (Advent to Epiphany), holy (Good Friday and Holy Saturday), easter-dawn
+    (Easter Sunday), easter (Monday to Pentecost), july (July 1-7), thanksgiving (its week),
+    summer, fall, and for the winter months: winter, then spring from March 1 until Good Friday."""
     e = easter(d.year)
+    if active_set(d) == "christmas":
+        return "christmas"
     if e - timedelta(days=2) <= d < e:
         return "holy"
-    return "christmas" if active_set(d) == "christmas" else vine_set(d)
+    if d == e:
+        return "easter-dawn"
+    if flags_on(d):
+        return "july"
+    vs = vine_set(d)
+    if vs == "winter" and d.month in (3, 4) and d < e:
+        return "spring"
+    return vs or "winter"
+
+
+CORNER_FALLBACK = {"easter-dawn": "easter", "july": "summer", "spring": "winter"}
+
+
+def corner_pool(cs, role):
+    """Corner pictures for a season and page type. Reflection pages (and any page without
+    a corner of its own) pick from the three lighter designs, so they vary page to page."""
+    for c in (cs, CORNER_FALLBACK.get(cs)):
+        if not c:
+            continue
+        def find(r, c=c):
+            return sorted(k for k in ART if re.fullmatch(rf"corner-{re.escape(c)}-{r}(-\d+)?", k))
+        pool = (find("reflections") + find("exploring") + find("about")) if role == "reflections" else find(role)
+        if pool:
+            return pool
+        if f"corner-{c}" in ART:
+            return [f"corner-{c}"]
+    return []
+
+
+def page_role(classes, content, is_home, is_reflection):
+    """Which of Ducky's four page types this page is."""
+    if is_home:
+        return "home"
+    if is_reflection:
+        return "reflections"
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", content, re.S)
+    if "on-about" in classes or "on-guide" in classes or (m and m.group(1).startswith("But Why")):
+        return "about"
+    if "wide" in classes:
+        return "exploring"
+    return "reflections"
 
 
 def _img(name, eager=False):
@@ -277,6 +570,19 @@ body.prose .strip.scene{max-width:32rem;margin-left:auto;margin-right:auto}
  .decor-band img{max-height:none}
  .decor-foot{margin-top:1.6rem}
 }
+.exp>.frame{display:block}
+.exp .frame>img:first-child{width:100%;height:auto;display:block;border:1px solid var(--tan);margin:0}
+.frame-photo{max-width:22rem;margin:1.5rem auto}
+.frame-photo>img{margin:0 !important;width:100%}
+.frame-photo .corner{height:38%}
+.decor-mid{max-width:46rem;margin:2.2rem auto 1.2rem}
+.decor-mid img{width:6.5rem;max-width:40%}
+.decor-mid.divider{max-width:34rem}
+.decor-mid.divider img{width:100%;max-width:100%}
+.sig-row{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-top:1.5rem}
+.sig-row .signature{margin:0}
+.sig-visitor{width:9.5rem;height:auto;flex:none;pointer-events:none;user-select:none}
+@media (max-width:760px){.sig-visitor{width:7rem}}
 @media print{.decor,.frame .corner{display:none !important}}
 """
     if quick_exit:
@@ -330,6 +636,9 @@ body.prose .strip.scene{max-width:32rem;margin-left:auto;margin-right:auto}
         elif vs == "thanksgiving":
             band = _band("band-thanksgiving" if star else "garland-thanksgiving")
             foot = _foot("sprig-thanksgiving")
+    if "But Why" in (title or "") and not quiet_day(d):       # the story of the chrysalis
+        foot = ('<div class="decor decor-foot tuft wide big" aria-hidden="true">'
+                + _img("chrysalis-emerging") + '</div>')
     return css, band, foot
 
 
@@ -360,29 +669,188 @@ def decorate_home(home, d=None):
 _FRAME_RE = re.compile(r'<img class="(hero|strip)"[^>]*>')
 
 
-def frame(content, bodyclass="", is_home=False, is_reflection=False, d=None):
-    """Dress the hero photo for the season: two corner pieces (top-left, and the
-    same art turned 180 degrees at bottom-right). The photo itself is untouched.
-    Not on quick-exit pages, nor on Good Friday and Holy Saturday."""
-    d = d or today()
-    if "quick-exit" in (bodyclass or ""):
+_PHOTO_RE = re.compile(r'<img class="content-photo" src="/chrysalis\.jpg"[^>]*>')
+_H2_RE = re.compile(r"<h2[ >]")
+
+
+def _vis_img(name, cls=""):
+    w, h = ART[name]
+    c = f' class="{cls}"' if cls else ""
+    return (f'<img{c} src="/decor-{name}.webp" width="{w}" height="{h}" alt="" '
+            'aria-hidden="true" loading="lazy" decoding="async">')
+
+
+def _signature(content, classes, d):
+    """A seasonal visitor beside the signature on the About-your-guide page."""
+    if "on-guide" not in classes or quiet_day(d) or '<p class="signature">' not in content:
         return content
-    is_reflection = bool(is_reflection) and "home" not in (bodyclass or "").split()
-    sc = scene_of_day(d) if (is_home or is_reflection) else None
-    if sc and 'class="hero scene' not in content and 'class="strip scene' not in content:
-        name, alt = sc
-        sw, sh = ART[name]
-        def _scene(m):
-            return (f'<img class="{m.group(1)} scene" src="/decor-{name}.webp" width="{sw}" '
-                    f'height="{sh}" alt="{alt}" style="aspect-ratio:{sw}/{sh};object-fit:contain;height:auto">')
-        return _FRAME_RE.sub(_scene, content)
+    names = visitors(d)
+    if not names:
+        return content
+    name = names[d.toordinal() % len(names)]
+    return re.sub(r'<p class="signature">.*?</p>',
+                  lambda m: ('<div class="sig-row">' + _vis_img(name, "sig-visitor")
+                             + m.group(0) + '</div>'), content, count=1, flags=re.S)
+
+
+def _dividers(d):
+    """Ducky's dividers that fit today's date (the Passion days get only their closed-bud one;
+    the egg divider stays out of them)."""
+    def of(*colls):
+        return sorted(k for k in ART if any(k.startswith(f"divider-{c}-") for c in colls))
+    e = easter(d.year)
+    if e - timedelta(days=2) <= d < e:
+        return of("holy")
+    if d == e:
+        return of("dawn", "easter", "spring")
     cs = corner_set(d)
-    if not cs or 'class="frame' in content:
+    if e < d <= e + timedelta(days=49):
+        got = of("easter", "spring")
+    elif cs == "christmas":
+        got = of("christmas")
+    elif cs == "july":
+        got = of("july", "summer")
+    elif cs == "thanksgiving":
+        got = of("thanksgiving")
+    elif cs == "summer":
+        got = of("summer", "woodland")
+    elif cs == "fall":
+        got = of("fall", "woodland")
+    elif cs == "spring":
+        got = of("early-spring")
+    else:
+        got = of("winter")
+    return got + of("scripture")
+
+
+def _mid_dividers(content, classes, is_home, is_reflection, d):
+    """Long pages (the reconciled-to-God page) get a painted divider (or, without those,
+    a small visitor) between big sections."""
+    if ("prose" not in classes or is_home or is_reflection
+            or "quick-exit" in classes or "list-cols" in classes or len(content) < 9000):
         return content
-    w, h = ART[f"corner-{cs}"]
-    tag = (f'<img class="corner {{pos}}" src="/decor-corner-{cs}.webp" width="{w}" '
+    divs = _dividers(d)
+    if quiet_day(d) and not divs:
+        return content
+    pos = [m.start() for m in _H2_RE.finditer(content)]
+    if len(pos) < 4:
+        return content
+    vs = divs or visitors(d)
+    if not vs:
+        return content
+    cls = "decor decor-mid divider" if divs else "decor decor-mid"
+    out, last = [], 0
+    slots = pos[2::2][:3]
+    if divs:
+        slots = slots[:max(1, min(3, len(divs)))]      # never the same divider twice on a page
+    for n, at in enumerate(slots):
+        out.append(content[last:at])
+        out.append(f'<div class="{cls}" aria-hidden="true">'
+                   + _vis_img(vs[(d.toordinal() + n) % len(vs)]) + '</div>')
+        last = at
+    out.append(content[last:])
+    return "".join(out)
+
+
+_EXP_RE = re.compile(r'<img src="/hero\.jpg" alt="[^"]*">')
+
+
+def _as_scene(content, name, alt):
+    sw, sh = ART[name]
+    def sub(m):
+        return (f'<img class="{m.group(1)} scene" src="/decor-{name}.webp" width="{sw}" '
+                f'height="{sh}" alt="{alt}" style="aspect-ratio:{sw}/{sh};object-fit:contain;height:auto">')
+    return _FRAME_RE.sub(sub, content)
+
+
+def _as_painting(content, fname):
+    if fname == "hero.jpg":
+        return content
+    def sub(m):
+        s = m.group(0)
+        if 'src="/hero.jpg"' not in s:
+            return s
+        s = s.replace('src="/hero.jpg"', f'src="/{fname}"')
+        return re.sub(r'alt="[^"]*"', 'alt="A watercolor painting of Scripture and the outdoors"', s, 1)
+    return _EXP_RE.sub(sub, _FRAME_RE.sub(sub, content))
+
+
+_PIN_RE = re.compile(r"<!--scene:([^>]*?)-->")
+
+
+def frame(content, bodyclass="", is_home=False, is_reflection=False, d=None):
+    """Dress a page's pictures for the season.
+
+    - the main picture changes weekly: a painting or a big scene from whatever is in season
+      (home and reflection pages follow a story when one is on: Advent, Thanksgiving...)
+    - photo corners on a painting (top-left, and the same art turned 180 degrees at
+      bottom-right): Home, Reflections, Exploring and About each have their own designs
+    - a visitor beside the signature, painted dividers between sections of long pages
+    - on scene days (Holy Week, Easter, Christmas, Epiphany) that day's scene takes the place
+    - a  scene:  line in a reflection's or page's front matter pins one painting to that page
+    Quick-exit pages get nothing."""
+    d = d or today()
+    pin = None
+    m = _PIN_RE.search(content)
+    if m:
+        content = _PIN_RE.sub("", content)
+        pin = find_scene(m.group(1))
+        if not pin:
+            print(f"note: scene '{m.group(1).strip()}' was not found (run python3 art.py --list)", file=sys.stderr)
+    classes = (bodyclass or "").split()
+    if "quick-exit" in classes:
+        return content
+    is_reflection = bool(is_reflection) and "home" not in classes
+    key = page_key(content, d, is_home)
+    role = page_role(classes, content, is_home, is_reflection)
+    content = _signature(content, classes, d)
+    content = _mid_dividers(content, classes, is_home, is_reflection, d)
+    has_pic = '<img class="hero"' in content or '<img class="strip"' in content
+    if pin and has_pic and 'class="hero scene' not in content and 'class="strip scene' not in content:
+        return _as_scene(content, pin, _alt(pin))
+    sc = scene_of_day(d, is_home, key) if (is_home or is_reflection) else None
+    if sc and 'class="hero scene' not in content and 'class="strip scene' not in content:
+        return _as_scene(content, sc[0], sc[1])
+    if 'class="frame' in content:
+        return content
+    kind, pick = main_picture(d, key, story=(is_home or is_reflection), is_home=is_home)
+    if kind == "scene":                       # a big scene takes the painting's place, no corners
+        if has_pic:
+            return _as_scene(content, pick, _alt(pick))
+        kind, pick = main_picture(d, key, paintings_only=True)
+    content = _as_painting(content, pick)
+    cs = corner_set(d)
+    pool = corner_pool(cs, role)
+    if not pool:
+        return content
+    name = pool[(key + (week_index(d) if is_home else 0)) % len(pool)]
+    w, h = ART[name]
+    tag = (f'<img class="corner {{pos}}" src="/decor-{name}.webp" width="{w}" '
            f'height="{h}" alt="" aria-hidden="true" loading="lazy" decoding="async">')
-    def wrap(m):
-        return (f'<span class="frame frame-{m.group(1)}">{m.group(0)}'
-                + tag.format(pos="tl") + tag.format(pos="br") + '</span>')
-    return _FRAME_RE.sub(wrap, content)
+    def box(kind):
+        def wrap(m):
+            return (f'<span class="frame frame-{kind} k-{cs}">{m.group(0)}'
+                    + tag.format(pos="tl") + tag.format(pos="br") + '</span>')
+        return wrap
+    content = _FRAME_RE.sub(lambda m: box(m.group(1))(m), content)
+    content = _PHOTO_RE.sub(box("photo"), content)
+    if role == "exploring":
+        content = re.sub(r'<img src="/hero[^"]*\.jpg" alt="[^"]*">', box("exp"), content, count=1)
+    return content
+
+
+def social_choice(d, key=0, pin=None):
+    """For make_social.py: (a picture that must be used or None, in-season pictures for the
+    shuffle bag). A reflection's own  scene:  line or the day's scene (Good Friday, Easter,
+    Christmas Eve, Epiphany...) is used as is; otherwise the bag gets what is in season."""
+    must = find_scene(pin) if pin else None
+    if not must:
+        sc = scene_of_day(d, False, key)
+        must = sc[0] if sc and sc[0] in ART else None
+    tags = _art_tags(d)
+    pool = [k for k in sorted(ART) if k.startswith("scene-")
+            and _coll_of(k[len("scene-"):]) in tags and _coll_of(k[len("scene-"):]) not in NEVER_ROTATE]
+    sp = story_pick(d, key, False)
+    if sp and sp not in pool:
+        pool.append(sp)
+    return must, pool

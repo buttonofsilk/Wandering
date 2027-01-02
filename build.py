@@ -80,6 +80,11 @@ def slugify(s):
     s = re.sub(r"[^a-z0-9]+", "-", s)
     return s.strip("-")
 
+def _scene_marker(meta):
+    """A  scene: slug  line in front matter asks seasons.frame() to pin that painting."""
+    s = re.sub(r"[^A-Za-z0-9_-]", "", str(meta.get("scene", "")))
+    return f"<!--scene:{s}-->" if s else ""
+
 # ---- Front matter (reflections) -------------------------------------------
 def parse(path):
     raw = path.read_text(encoding="utf-8")
@@ -980,7 +985,7 @@ def build():
         it["body_plain"] = "\n\n".join(
             p for p in it["body"].split("\n\n")
             if p.strip() and not p.strip().startswith(("@image[", "@compare[")))
-        content = f"""<img class="strip" src="/hero.jpg" alt="An open Bible with a forest and stream growing from its pages">
+        content = f"""{_scene_marker(it)}<img class="strip" src="/hero.jpg" alt="An open Bible with a forest and stream growing from its pages">
 <article>
 <h1>{html.escape(it['title'])}</h1>
 <div class="meta">{pretty(it['date'])} &middot; <span class="scripture">{link_refs(html.escape(it['scripture']))}</span></div>
@@ -1169,6 +1174,7 @@ different ways you can listen or receive the reflections.</p>
                 crop = meta.get("crop", "50")
                 aspect = meta.get("aspect")
                 content = strip_page(meta["title"], crop, meta["body_html"], aspect=aspect)
+                content = _scene_marker(meta) + content
             d = OUT / meta["slug"]; d.mkdir(parents=True, exist_ok=True)
             (d / "index.html").write_text(
                 page(meta["title"], content,

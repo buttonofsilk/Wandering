@@ -141,9 +141,10 @@ def render_still(photo_path, title, tagline, scripture, out_path, hero=HERO):
     overlap = int(pill_h*0.40)     # the address sits on the photo's bottom edge like a label
     avail   = int(H*SAFE_BOTTOM) - (pill_h - overlap) - (top_pad + head_h + gap)
 
-    ph = ImageOps.exif_transpose(Image.open(photo_path)).convert("RGB")
+    art = str(photo_path).lower().endswith(".webp")        # a watercolor painting with see-through torn edges
+    ph = Image.open(photo_path).convert("RGBA") if art else ImageOps.exif_transpose(Image.open(photo_path)).convert("RGB")
     landscape = ph.width >= ph.height
-    inset = 0 if landscape else int(W*0.045)
+    inset = int(W*0.03) if art else (0 if landscape else int(W*0.045))
     pw = W - 2*inset; phh = int(ph.height * pw / ph.width)
     if phh > avail:
         phh = avail; pw = int(ph.width * avail / ph.height)
@@ -166,10 +167,13 @@ def render_still(photo_path, title, tagline, scripture, out_path, hero=HERO):
     if gl:
         y += int(ts*0.30); draw_lines(d, W//2, y, gl, fg, SAGE, lhg)
 
-    base.paste(ph, ((W-pw)//2, py))
-    if inset:
-        d.rectangle([(W-pw)//2, py, (W-pw)//2+pw-1, py+phh-1], outline=TAN, width=2)
-    base.paste(credit(base, (W-pw)//2, py, pw, phh, W), (0,0))
+    if art:
+        base.paste(ph, ((W-pw)//2, py), ph)
+    else:
+        base.paste(ph, ((W-pw)//2, py))
+        if inset:
+            d.rectangle([(W-pw)//2, py, (W-pw)//2+pw-1, py+phh-1], outline=TAN, width=2)
+        base.paste(credit(base, (W-pw)//2, py, pw, phh, W), (0,0))
     tw = d.textlength(SITE, font=fu)
     pw2 = int(tw + 2*pill_px); x0 = (W - pw2)//2
     d.rounded_rectangle([x0, pill_y, x0+pw2, pill_y+pill_h], radius=pill_h//2,
@@ -225,22 +229,49 @@ def main():
     if small:
         print(f"skipping {small} photo(s) under {MIN_EDGE}px — too small to look sharp")
 
-    # Shuffle bag: draw only from photos not yet used this cycle. When the bag
-    # empties, start a fresh cycle so every photo gets one turn before repeats.
-    bagfile = ROOT / USED
-    used = set()
-    if bagfile.exists():
-        used = {l.strip() for l in bagfile.read_text(encoding="utf-8").splitlines() if l.strip()}
-    names = {p.name for p in pics}
-    used &= names                        # forget photos that have since been removed
-    remaining = [p for p in pics if p.name not in used]
-    if not remaining:
-        print(f"all {len(pics)} photos used — starting a fresh cycle")
-        used, remaining = set(), list(pics)
-    photo = random.choice(remaining)
-    used.add(photo.name)
-    bagfile.write_text("\n".join(sorted(used)) + "\n", encoding="utf-8")
-    print(f"photo {len(used)} of {len(pics)} this cycle")
+    # Season paintings join the photos. A reflection with a  scene:  line uses that painting,
+    # and a big day (Good Friday, Easter, Christmas Eve, Epiphany) uses its own painting.
+    must, art = None, []
+    try:
+        import datetime, zlib
+        sys.path.insert(0, str(ROOT))
+        import seasons
+        try:
+            rd = datetime.date.fromisoformat(str(meta.get("date", ""))[:10])
+        except ValueError:
+            rd = seasons.today()
+        must, art = seasons.social_choice(rd, zlib.crc32(meta["title"].encode("utf-8")), meta.get("scene"))
+        if meta.get("scene") and not seasons.find_scene(meta["scene"]):
+            print(f"note: scene '{meta['scene']}' was not found, so a photo is used (python3 art.py --list shows what exists)")
+    except Exception as e:
+        print(f"note: season paintings skipped ({e})")
+    STATIC = ROOT / "static"
+    paint = {f"painting:{k}": STATIC / f"decor-{k}.webp" for k in art if (STATIC / f"decor-{k}.webp").exists()}
+    if must and not (STATIC / f"decor-{must}.webp").exists():
+        must = None
+
+    if must:
+        photo = STATIC / f"decor-{must}.webp"
+        print(f"painting: {must} (this reflection's own)")
+    else:
+        # Shuffle bag: draw only from pictures not yet used this cycle. When the bag
+        # empties, start a fresh cycle so every photo (and in-season painting) gets one turn.
+        bagfile = ROOT / USED
+        used = set()
+        if bagfile.exists():
+            used = {l.strip() for l in bagfile.read_text(encoding="utf-8").splitlines() if l.strip()}
+        allc = {p.name: p for p in pics}
+        allc.update(paint)
+        used &= set(allc)                    # forget pictures that have since been removed or gone out of season
+        remaining = [n for n in allc if n not in used]
+        if not remaining:
+            print(f"all {len(allc)} pictures used — starting a fresh cycle")
+            used, remaining = set(), list(allc)
+        pick = random.choice(sorted(remaining))
+        photo = allc[pick]
+        used.add(pick)
+        bagfile.write_text("\n".join(sorted(used)) + "\n", encoding="utf-8")
+        print(f"picture {len(used)} of {len(allc)} this cycle" + (" (a painting)" if pick in paint else ""))
 
     OUT.mkdir(exist_ok=True)
     stem  = src.stem
