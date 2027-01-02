@@ -529,9 +529,10 @@ body.quick-exit{--lupine:#6B4FA3}
 body.prose .strip.scene{max-width:21rem;margin-left:auto;margin-right:auto}
 .frame .corner{position:absolute;height:50%;width:auto;z-index:2;pointer-events:none;user-select:none}
 .frame-strip .corner{height:58%}
-.frame .corner.tl{top:-4%;left:-2%}
-.frame .corner.br{bottom:-4%;right:-2%;transform:rotate(180deg)}
-.frame .corner.tr{top:-4%;right:-2%;transform:scaleX(-1)}
+.frame .corner.tl{top:0;left:0;transform:translate(-24%,-24%)}
+.frame .corner.br{bottom:0;right:0;transform:rotate(180deg) translate(-24%,-24%)}
+.frame .corner.tr{top:0;right:0;transform:scaleX(-1) translate(-24%,-24%)}
+.exp>img.exp-scene{border:0}
 .frame-photo>img{display:block}
 @media (min-width:761px){.signs.has-pvine .sign+.sign{padding-left:2.3rem}}
 @media (max-width:760px){

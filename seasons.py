@@ -550,9 +550,10 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
 body.prose .strip.scene{max-width:21rem;margin-left:auto;margin-right:auto}
 .frame .corner{position:absolute;height:50%;width:auto;z-index:2;pointer-events:none;user-select:none}
 .frame-strip .corner{height:58%}
-.frame .corner.tl{top:-4%;left:-2%}
-.frame .corner.br{bottom:-4%;right:-2%;transform:rotate(180deg)}
-.frame .corner.tr{top:-4%;right:-2%;transform:scaleX(-1)}
+.frame .corner.tl{top:0;left:0;transform:translate(-24%,-24%)}
+.frame .corner.br{bottom:0;right:0;transform:rotate(180deg) translate(-24%,-24%)}
+.frame .corner.tr{top:0;right:0;transform:scaleX(-1) translate(-24%,-24%)}
+.exp>img.exp-scene{border:0}
 .frame-photo>img{display:block}
 @media (min-width:761px){.signs.has-pvine .sign+.sign{padding-left:2.3rem}}
 @media (max-width:760px){
@@ -806,18 +807,23 @@ def frame(content, bodyclass="", is_home=False, is_reflection=False, d=None):
     has_pic = '<img class="hero"' in content or '<img class="strip"' in content
     if pin and has_pic and 'class="hero scene' not in content and 'class="strip scene' not in content:
         return _as_scene(content, pin, _alt(pin))
-    sc = scene_of_day(d, is_home, key) if (is_home or is_reflection) else None
+    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", content, re.S)
+    front = is_home or is_reflection or bool(h1 and h1.group(1).strip() == "Reflections")   # the Reflections list counts too
+    sc = scene_of_day(d, is_home, key) if front else None
     if sc and 'class="hero scene' not in content and 'class="strip scene' not in content:
         return _as_scene(content, sc[0], sc[1])
     if 'class="frame' in content:
         return content
-    kind, pick = main_picture(d, key, story=(is_home or is_reflection), is_home=is_home,
-                              steady=(is_home or is_reflection))
+    kind, pick = main_picture(d, key, story=front, is_home=is_home, steady=front)
     if role == "about":                      # the About pages keep one steady picture
         kind, pick = "painting", "hero.jpg"
     if kind == "scene":                       # a big scene takes the painting's place, no corners
         if has_pic:
             return _as_scene(content, pick, _alt(pick))
+        if role == "exploring" and _EXP_RE.search(content):     # the Exploring page's picture can change too
+            sw, sh = ART[pick]
+            return _EXP_RE.sub(lambda m: (f'<img class="exp-scene" src="/decor-{pick}.webp" width="{sw}" height="{sh}" '
+                                          f'alt="{_alt(pick)}" decoding="async">'), content, count=1)
         kind, pick = main_picture(d, key, paintings_only=True)
     content = _as_painting(content, pick)
     cs = corner_set(d)
