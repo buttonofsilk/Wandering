@@ -524,11 +524,13 @@ body.quick-exit{--lupine:#6B4FA3}
 .frame-hero{margin-top:1.5rem}
 .home-split .frame-hero{margin-top:0}
 .frame>img.hero,.frame>img.strip{margin:0}
-body.prose .strip.scene{max-width:32rem;margin-left:auto;margin-right:auto}
+body.prose .strip.scene{max-width:21rem;margin-left:auto;margin-right:auto}
 .frame .corner{position:absolute;height:50%;width:auto;z-index:2;pointer-events:none;user-select:none}
 .frame-strip .corner{height:58%}
 .frame .corner.tl{top:-4%;left:-2%}
 .frame .corner.br{bottom:-4%;right:-2%;transform:rotate(180deg)}
+.frame .corner.tr{top:-4%;right:-2%;transform:scaleX(-1)}
+.frame-photo>img{display:block}
 @media (min-width:761px){.signs.has-pvine .sign+.sign{padding-left:2.3rem}}
 @media (max-width:760px){
  .pvine-box{display:none}
@@ -582,7 +584,7 @@ body.prose .strip.scene{max-width:32rem;margin-left:auto;margin-right:auto}
 <div class="decor decor-band" aria-hidden="true"><img src="/decor-lights-garland.webp" width="1200" height="149" alt="" loading="eager" fetchpriority="low" decoding="async"></div>
 <p class="back"><a href="/">&larr; Home</a></p>
 
-<img class="strip scene" src="/decor-scene-evergreen-violet-among-ashes.webp" width="768" height="512" alt="A watercolor painting: Violet among ashes" style="aspect-ratio:768/512;object-fit:contain;height:auto">
+<span class="frame frame-strip k-christmas"><img class="strip" src="/hero.jpg" alt="An open Bible with a forest and stream growing from its pages" style="object-position:center 55%"><img class="corner tl" src="/decor-corner-christmas-about.webp" width="420" height="306" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="corner tr" src="/decor-corner-christmas-about.webp" width="420" height="306" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>
 <h1>About Button of Silk</h1>
 <div class="orientation">
 <p>Button of Silk is a place to slow down in Scripture through daily reflections

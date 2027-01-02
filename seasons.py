@@ -252,9 +252,9 @@ def _window(d):
     for name, s, t in (("advent", advent_start(y), date(y, 12, 23)),
                        ("christmastide", date(y, 12, 26), date(y + 1, 1, 5)),
                        ("christmastide", date(y - 1, 12, 26), date(y, 1, 5)),
-                       ("thanksgiving", date(y, 11, 1), tg),
+                       ("thanksgiving", max(date(y, 11, 1), tg - timedelta(days=17)), tg),
                        ("july", date(y, 7, 1), date(y, 7, 7)),
-                       ("easter", e + timedelta(days=1), e + timedelta(days=49))):
+                       ("easter", e + timedelta(days=1), e + timedelta(days=21))):
         if s <= d <= t:
             return name, s, t
     return None
@@ -290,15 +290,18 @@ def story_pick(d, key=0, is_home=True):
     return names[i]
 
 
-def main_picture(d, key, paintings_only=False, story=True, is_home=False):
+def main_picture(d, key, paintings_only=False, story=True, is_home=False, steady=False):
     """The main picture for a page this week: ("painting", "hero-x.jpg") or ("scene", "scene-x").
     Home and reflection pages follow a story when one is on (Advent, Thanksgiving, July 1-7...).
     Otherwise it is a weekly pick from everything in season: main paintings and big scenes,
-    each page offset by its own key, held steady all week."""
+    each page offset by its own key, held steady all week. steady=True (home page and
+    reflections) keeps the open-Bible-and-forest painting except when a story is on."""
     if story and not paintings_only:
         pick = story_pick(d, key, is_home)
         if pick:
             return "scene", pick
+    if steady:
+        return "painting", "hero.jpg"
     tags = _art_tags(d)
     pool = [("painting", f) for f, c in _paintings() if c is None or c in tags]
     if not paintings_only:
@@ -418,33 +421,15 @@ def scene_of_day(d, is_home=True, key=0):
     if d == e - timedelta(days=3):                                   # Maundy Thursday
         return one(_scene_key("holy", "gethsemane-by-moonlight"))
     if d == e - timedelta(days=2):                                   # Good Friday
-        crown = _scene_key("holy", "crown-of-thorns")
-        if crown and not is_home:
-            return one(crown)
         return ("scene-good-friday",
                 "Three wooden crosses on a hill at sunset, the crown of thorns resting on a rock in front")
     if d == e - timedelta(days=1):                                   # Holy Saturday: sealed, quiet
         return one(_scene_key("holy", "the-sealed-tomb"))
     if d == e:                                                       # Easter morning
-        home = ("scene-resurrection",
+        return ("scene-resurrection",
                 "The empty tomb at sunrise, the stone rolled away and wildflowers in bloom")
-        if is_home:
-            return home
-        return pool("scene-resurrection", _scene_key("easter", "looking-out-of-the-tomb"),
-                    _scene_key("easter", "on-the-way-with-spices"),
-                    _scene_key("easter", "daylilies-by-the-open-tomb"),
-                    _scene_key("easter", "sunrise-over-jerusalem")) or home
-    nativity = ("nativity", "Mary and Joseph beside the newborn Jesus, wrapped in cloths and lying in a manger")
-    if d.month == 12 and d.day in (24, 25):
-        mantel = _scene_key("christmas", "nativity-on-the-mantel")
-        if mantel and not is_home and key % 2:
-            return one(mantel)
-        return nativity
-    if d.month == 1 and d.day == 6:                                  # Epiphany
-        return one(_scene_key("advent", "following-the-star")) or nativity
-    if (d.month == 12 and d.day >= 26) or (d.month == 1 and d.day <= 5):
-        if not _story("christmastide"):                              # no Christmastide art yet
-            return nativity
+    if (d.month == 12 and d.day >= 24) or (d.month == 1 and d.day <= 6):   # the nativity, Dec 24 to Jan 6
+        return ("nativity", "Mary and Joseph beside the newborn Jesus, wrapped in cloths and lying in a manger")
     return None
 
 
@@ -470,6 +455,14 @@ def corner_set(d):
 
 
 CORNER_FALLBACK = {"easter-dawn": "easter", "july": "summer", "spring": "winter"}
+
+# Corner pictures whose art hangs or stands (a star, bulbs, pinecones, grapes, a mushroom, the flag):
+# turned upside down they would defy gravity. These get a mirrored twin at the top right instead of
+# the usual turned-around one at the bottom right.
+TOP_PAIR = {"corner-christmas-reflections", "corner-christmas-exploring", "corner-christmas-about",
+            "corner-july-home", "corner-thanksgiving-exploring", "corner-fall-exploring",
+            "corner-fall-about", "corner-winter-reflections", "corner-winter-exploring",
+            "corner-winter-about"}
 
 
 def corner_pool(cs, role):
@@ -554,11 +547,13 @@ def decor(title, is_home, bodyclass, is_reflection=False, d=None):
 .frame-hero{margin-top:1.5rem}
 .home-split .frame-hero{margin-top:0}
 .frame>img.hero,.frame>img.strip{margin:0}
-body.prose .strip.scene{max-width:32rem;margin-left:auto;margin-right:auto}
+body.prose .strip.scene{max-width:21rem;margin-left:auto;margin-right:auto}
 .frame .corner{position:absolute;height:50%;width:auto;z-index:2;pointer-events:none;user-select:none}
 .frame-strip .corner{height:58%}
 .frame .corner.tl{top:-4%;left:-2%}
 .frame .corner.br{bottom:-4%;right:-2%;transform:rotate(180deg)}
+.frame .corner.tr{top:-4%;right:-2%;transform:scaleX(-1)}
+.frame-photo>img{display:block}
 @media (min-width:761px){.signs.has-pvine .sign+.sign{padding-left:2.3rem}}
 @media (max-width:760px){
  .pvine-box{display:none}
@@ -758,8 +753,9 @@ _EXP_RE = re.compile(r'<img src="/hero\.jpg" alt="[^"]*">')
 def _as_scene(content, name, alt):
     sw, sh = ART[name]
     def sub(m):
+        tall = "max-width:22rem;" if sh > sw * 1.1 else ""          # a portrait picture stays a sensible size
         return (f'<img class="{m.group(1)} scene" src="/decor-{name}.webp" width="{sw}" '
-                f'height="{sh}" alt="{alt}" style="aspect-ratio:{sw}/{sh};object-fit:contain;height:auto">')
+                f'height="{sh}" alt="{alt}" style="{tall}aspect-ratio:{sw}/{sh};object-fit:contain;height:auto">')
     return _FRAME_RE.sub(sub, content)
 
 
@@ -800,6 +796,8 @@ def frame(content, bodyclass="", is_home=False, is_reflection=False, d=None):
     classes = (bodyclass or "").split()
     if "quick-exit" in classes:
         return content
+    if pin is None and "on-guide" in classes:          # Your guide: the two cats at the open door, all year
+        pin = find_scene("two-cats-at-the-screen-door")
     is_reflection = bool(is_reflection) and "home" not in classes
     key = page_key(content, d, is_home)
     role = page_role(classes, content, is_home, is_reflection)
@@ -813,7 +811,10 @@ def frame(content, bodyclass="", is_home=False, is_reflection=False, d=None):
         return _as_scene(content, sc[0], sc[1])
     if 'class="frame' in content:
         return content
-    kind, pick = main_picture(d, key, story=(is_home or is_reflection), is_home=is_home)
+    kind, pick = main_picture(d, key, story=(is_home or is_reflection), is_home=is_home,
+                              steady=(is_home or is_reflection))
+    if role == "about":                      # the About pages keep one steady picture
+        kind, pick = "painting", "hero.jpg"
     if kind == "scene":                       # a big scene takes the painting's place, no corners
         if has_pic:
             return _as_scene(content, pick, _alt(pick))
@@ -830,7 +831,7 @@ def frame(content, bodyclass="", is_home=False, is_reflection=False, d=None):
     def box(kind):
         def wrap(m):
             return (f'<span class="frame frame-{kind} k-{cs}">{m.group(0)}'
-                    + tag.format(pos="tl") + tag.format(pos="br") + '</span>')
+                    + tag.format(pos="tl") + tag.format(pos=("tr" if re.sub(r"-\d+$", "", name) in TOP_PAIR else "br")) + '</span>')
         return wrap
     content = _FRAME_RE.sub(lambda m: box(m.group(1))(m), content)
     content = _PHOTO_RE.sub(box("photo"), content)
